@@ -120,17 +120,35 @@ class html extends singleton {
 
 	public function form($url, $method="POST" , $html_attributes = ""){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".e($this->path.$url)."\" method=\"" . e($method). "\" " . $html_attributes .">";
+		return "<form action=\"".e($this->path.$url)."\" method=\"" . e($method). "\" " . $html_attributes .">".$this->csrfFieldFor($method);
 	}
 	
 	public function formAbsolute($url, $method="POST" , $html_attributes = ""){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".e($url)."\" method=\"" . e($method). "\" " . $html_attributes .">";
+		return "<form action=\"".e($url)."\" method=\"" . e($method). "\" " . $html_attributes .">".$this->csrfFieldFor($method);
+	}
+
+	/**
+	 * Hidden field with the session's CSRF token, for forms not opened with form().
+	 */
+	public function csrfField() {
+		return "<input type=\"hidden\" name=\"".session::CSRF_KEY."\" value=\"".e(session::getInstance()->csrfToken())."\" />";
+	}
+
+	/**
+	 * <meta name="csrf-token"> for scripts: send its content in the X-CSRF-Token header.
+	 */
+	public function csrfMeta() {
+		return "<meta name=\"csrf-token\" content=\"".e(session::getInstance()->csrfToken())."\" />";
+	}
+
+	private function csrfFieldFor($method) {
+		return (strtoupper(trim((string) $method)) === "GET") ? "" : $this->csrfField();
 	}
 
 	public function formFiles($url){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".e($this->path.$url)."\" method=\"post\" enctype=\"multipart/form-data\">";
+		return "<form action=\"".e($this->path.$url)."\" method=\"post\" enctype=\"multipart/form-data\">".$this->csrfField();
 	}
 
 	public function linkTo($text, $url="", $html_attributes="", $absolute = false) {

@@ -16,6 +16,18 @@ abstract class restful extends controller {
 		parent::__construct();
 	}
 
+	/**
+	 * API clients that do not send the session cookie cannot be the target of CSRF, so
+	 * they need no token. Requests that carry the session cookie (a browser that is
+	 * logged in) must send the X-CSRF-Token header, like any other controller.
+	 */
+	protected function isValidCsrfRequest() {
+		if (!isset($_COOKIE[session_name()])) {
+			return true;
+		}
+		return parent::isValidCsrfRequest();
+	}
+
     public function index($id = NULL) {
 		$this->method = $_SERVER['REQUEST_METHOD'];
         if ($this->method == 'POST' && array_key_exists('HTTP_X_HTTP_METHOD', $_SERVER)) {

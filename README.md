@@ -38,6 +38,18 @@ Theme templates escape `{name}`, `{array.key}` and `{$name}` by default. Add `|r
 
 To show HTML written by users (comments, posts), clean it with `security::getInstance()->clean($html)`. It keeps a short list of formatting tags and safe links, and removes scripts, event handlers and `javascript:` URLs.
 
+## CSRF, sessions and cookies
+
+Every controller rejects POST, PUT, PATCH and DELETE requests that do not carry the session's CSRF token, with a 403. Forms opened with `$this->html->form()`, `formAbsolute()` or `formFiles()` include the token already. For other forms add `<?php echo $this->html->csrfField(); ?>`. For JavaScript, print `$this->html->csrfMeta()` in the layout and send its content in the `X-CSRF-Token` header.
+
+`restful` controllers only ask for the token when the request carries the session cookie, so API clients that do not use the session are not affected. A controller can turn the check off with `protected $csrfProtection = false;`, but only do it when its requests never rely on the session cookie.
+
+Never change data on a GET request: links like `linkToConfirm()` cannot carry the token. Use a small POST form for delete buttons.
+
+The session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS, and sessions use strict mode. Call `$this->session->regenerate()` right after a user logs in or out. Cookies set with `$this->cookie` get the same flags. For values the application trusts, use `$this->cookie->setSigned('user', $id)` and `getSigned('user')`, which returns `null` if the value was changed. They need `define('Cookie_Secret', '...');` in `config.php`, with at least 32 random characters.
+
+Only public methods declared in the application's controllers can be called from a URL. The framework's own methods (`render`, `redirect`, `renderTheme`...), static methods and names starting with `_` return a 404.
+
 ## Models and SQL
 
 Models send every value as a bound parameter of a prepared statement, and check table and column names against the table before they reach the SQL. Methods that take a column name (`findBy()`, `findAllBy()`, the `$fields` and `$order` of `findAll()`) throw `InvalidArgumentException` when it is not a column of the table, and `$limit` must be a number or `offset, count`.

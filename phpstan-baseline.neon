@@ -37,18 +37,6 @@ parameters:
 			path: flavor/classes/cacheFile.class.php
 
 		-
-			message: '#^Access to an undefined property controller\:\:\$debug\.$#'
-			identifier: property.notFound
-			count: 4
-			path: flavor/classes/controller.class.php
-
-		-
-			message: '#^Parameter \#2 \$value of function setcookie expects string, null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: flavor/classes/cookie.class.php
-
-		-
 			message: '#^Comparison operation "\>\=" between 0 and 0 is always true\.$#'
 			identifier: greaterOrEqual.alwaysTrue
 			count: 1
