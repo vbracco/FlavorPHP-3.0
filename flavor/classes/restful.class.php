@@ -11,6 +11,13 @@ abstract class restful extends controller {
 
 	protected $method = "";
 	protected $file = NULL;
+	/**
+	 * Origins allowed to call this API from a browser on another site (CORS), for example
+	 * array('https://app.example.com'). Empty: only the same site. Avoid '*' for APIs
+	 * that use the session cookie.
+	 * @var array<int, string>
+	 */
+	protected $corsOrigins = array();
 
 	public function __construct() {
 		parent::__construct();
@@ -61,8 +68,7 @@ abstract class restful extends controller {
     }
 	
 	protected function response($data, $status = 200, $contentType = "application/json") {
-        header("Access-Control-Allow-Orgin: *");
-        header("Access-Control-Allow-Methods: *");
+        $this->sendCorsHeaders();
         header("Content-Type: ".$contentType);
         http_response_code((int) $status);
         if ($contentType == "application/json")
@@ -75,6 +81,35 @@ abstract class restful extends controller {
     }
 	
 	
+	protected function sendCorsHeaders() {
+		$origin = isset($_SERVER['HTTP_ORIGIN']) ? (string) $_SERVER['HTTP_ORIGIN'] : '';
+		foreach ($this->corsHeaders($origin) as $header) {
+			header($header);
+		}
+	}
+
+	/**
+	 * The CORS headers for a request from $origin: none unless the origin is listed
+	 * in $corsOrigins (or $corsOrigins holds '*').
+	 *
+	 * @return array<int, string>
+	 */
+	protected function corsHeaders($origin) {
+		if ($origin === '' || !$this->corsOrigins) {
+			return array();
+		}
+		if (in_array('*', $this->corsOrigins, true)) {
+			$headers = array("Access-Control-Allow-Origin: *");
+		} elseif (in_array($origin, $this->corsOrigins, true)) {
+			$headers = array("Access-Control-Allow-Origin: ".$origin, "Vary: Origin");
+		} else {
+			return array();
+		}
+		$headers[] = "Access-Control-Allow-Methods: GET, POST, PUT, DELETE";
+		$headers[] = "Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, X-HTTP-Method";
+		return $headers;
+	}
+
 	abstract protected function get($data);
     abstract protected function post($data);
     abstract protected function put($data);

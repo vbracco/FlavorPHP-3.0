@@ -45,12 +45,12 @@ class models extends activeRecord {
 								$datos[$campo] = $this->$function($valor, $filter);
 								$valor = $datos[$campo];								
 							} else {
-								die("<strong>Fatal Error:</strong> No existe la funcion {$function} que usa  el campo '{$campo}'");
+								throw new LogicException("No existe la funcion {$function} que usa  el campo '{$campo}'");
 							}							
 						}
 					}					
 				} else {
-					die("<strong>Fatal Error:</strong> No hay 'filters' declarados para el campo '{$campo}'");
+					throw new LogicException("No hay 'filters' declarados para el campo '{$campo}'");
 				}			
 			}			
 		}
@@ -81,7 +81,7 @@ class models extends activeRecord {
 										$this->validateErrors[] = array($campo => array ('message' => $rule['message']));
 									}
 								} else {
-									die("Fatal Error: No existe la funcion {$function} que usa  el campo '{$campo}'");
+									throw new LogicException("No existe la funcion {$function} que usa  el campo '{$campo}'");
 								}
 							} else {
 								if(!preg_match($rule['rule'], (string) $valor)) {                    
@@ -89,11 +89,11 @@ class models extends activeRecord {
 								}
 							}
 						} else {
-							die("Fatal Error: Se esperaba un 'rule' para el campo '{$campo}'");
+							throw new LogicException("Se esperaba un 'rule' para el campo '{$campo}'");
 						}
 					}
 				} else {
-					die("Fatal Error: No hay 'rules' declaradas para el campo '{$campo}'");
+					throw new LogicException("No hay 'rules' declaradas para el campo '{$campo}'");
 				}
 			}
 		}

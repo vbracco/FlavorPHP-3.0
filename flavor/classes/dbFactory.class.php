@@ -29,37 +29,19 @@ class dbFactory {
 		if (!in_array($strategy,$dbm)) {
 			throw new Exception('Invalid parameter for Data Base Strategy');
 		}
-		try {
-			switch ($strategy) {
-				case 'mysqli' :
-					$this->strategy = mysqli_db::getInstance();
-					break;
-			}
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		// A connection error is thrown as an exception: errorHandler shows it only in debug mode.
+		$this->strategy = mysqli_db::getInstance();
 	}
 	
 	public function query($sql) {
-		try {
-			return $this->strategy->query($sql);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->query($sql);
 	}
 	
 	/**
 	 * @param array<int, mixed> $params
 	 */
 	public function execute($sql, array $params = array()) {
-		try {
-			return $this->strategy->execute($sql, $params);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->execute($sql, $params);
 	}
 
 	public function quoteIdentifier($name) {
@@ -70,84 +52,39 @@ class dbFactory {
 	 * @deprecated Use execute() with parameters.
 	 */
 	public function buildArray($query, $assoc_ary = false) {
-		try {
-			return $this->strategy->buildArray($query, $assoc_ary);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->buildArray($query, $assoc_ary);
 	}
 	
 	public function fetchRow() {
-		try {
-			return $this->strategy->fetchRow();
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->fetchRow();
 	}	
 	
 	public function rowSeek($rowNum) {
-		try {
-			return $this->strategy->rowSeek($rowNum);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->rowSeek($rowNum);
 	}
 	
 	public function lastId() {
-		try {
-			return $this->strategy->lastId();
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->lastId();
 	}
 	
 	public function nextId($table, $primary) {
-		try {
-			return $this->strategy->nextId($table, $primary);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->nextId($table, $primary);
 	}
 	
 	public function numRows() {
-		try {
-			return $this->strategy->numRows();
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->numRows();
 	}
 	
 	public function affectedRows() {
-		try {
-			return $this->strategy->affectedRows();
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->affectedRows();
 	}
 	
 	public function sql_escape($msg) {
-		try {
-			return $this->strategy->sql_escape($msg);
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->sql_escape($msg);
 	}
 	
 	public function close() {
-		try {
-			return $this->strategy->close();
-		} catch(Exception $e) {
-			echo $e->getMessage();
-			exit();
-		}
+		return $this->strategy->close();
 	}	
 }
 ?>

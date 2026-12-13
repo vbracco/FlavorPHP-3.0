@@ -13,4 +13,12 @@ final class DbFactoryTest extends TestCase
         $this->expectExceptionMessage('Invalid parameter for Data Base Strategy');
         new \dbFactory('pgsql');
     }
+
+    public function testConnectionErrorsAreThrownNotPrinted(): void
+    {
+        $this->expectException(\Throwable::class);
+        $this->expectOutputString('');
+        $db = new \dbFactory('mysqli');
+        $db->query('SELECT FROM');
+    }
 }

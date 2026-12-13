@@ -1,5 +1,15 @@
+# No directory listings.
+Options -Indexes
+
 <IfModule mod_rewrite.c>
 RewriteEngine on
+
+# Only index.php and the assets under app/ are public. Framework code, configuration,
+# templates, caches and development files answer 403 even if they exist.
+RewriteRule ^(flavor|tests|vendor|cache|languages|\.git|\.github)(/|$) - [F,L]
+RewriteRule ^(config|config-sample)\.php$ - [F,L]
+RewriteRule (^|/)(composer\.(json|lock)|phpunit\.xml(\.dist)?|phpstan[^/]*\.neon(\.dist)?|\.[^/]+)$ - [F,L]
+RewriteRule ^app/.*\.(php|htm|html|bat|inc|neon|mo|po)$ - [F,L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

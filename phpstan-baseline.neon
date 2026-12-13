@@ -13,12 +13,6 @@ parameters:
 			path: flavor/classes/activeRecord.class.php
 
 		-
-			message: '#^Comparison operation "\>\=" between 0 and 0 is always true\.$#'
-			identifier: greaterOrEqual.alwaysTrue
-			count: 1
-			path: flavor/classes/gettext.class.php
-
-		-
 			message: '#^Method gettext\:\:ngettext\(\) has invalid return type translated\.$#'
 			identifier: class.notFound
 			count: 1

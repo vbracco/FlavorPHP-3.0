@@ -30,6 +30,10 @@ class l10n extends singleton {
 	}
 	
 	public function setLanguage($lang){
+		// The language names a folder: never let it walk out of languages/.
+		if (!is_string($lang) || !preg_match('/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$/', $lang)) {
+			throw new InvalidArgumentException("Invalid language '".(is_string($lang) ? $lang : gettype($lang))."'");
+		}
 		$this->language = $lang;
 		$this->input = new streams(dirname(__FILE__).DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."languages".DIRECTORY_SEPARATOR.$this->language.DIRECTORY_SEPARATOR."messages.mo");	
 		$this->gettext = new gettext($this->input);

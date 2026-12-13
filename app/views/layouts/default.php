@@ -23,6 +23,6 @@
         <?php echo $content_for_layout ?>
 	</body>
     <!-- ================================================== -->
-    <?php echo $this->html->includeJs("jquery-1.11.3.min"); ?>
+    <?php echo $this->html->includeJs("jquery-3.7.1.min"); ?>
     <!-- ============================================= -->
 </html>

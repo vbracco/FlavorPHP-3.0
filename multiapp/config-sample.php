@@ -7,6 +7,8 @@
 	============================ */
 ?>
 <?php
+// true only while developing: shows errors with their trace. Keep it false in production.
+define('Debug_Mode', false);
 define('requiresBD', false);
 define('DB_Engine', 'mysqli'); // Supported: 'mysqli'. The old 'mysql' driver was removed ('mysql' is mapped to 'mysqli').
 define('DB_Server', 'localhost');

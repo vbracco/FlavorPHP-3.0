@@ -71,6 +71,26 @@ class post extends models {
 
 A model can also name its table with `protected $table = 'blog_posts';`. `save()` inserts only the columns you assigned, so the others keep their database default, and an empty value for a nullable column that does not hold text (a number or a date) is stored as `NULL`. This makes models work with MySQL's strict SQL mode.
 
+## Errors and deployment
+
+`config.php` has `define('Debug_Mode', false);`. With it off, an uncaught exception shows a generic error page (or `app/views/errors/500.php` if you create one) with status 500, and its details go to the PHP error log. Turn it on only on your own machine: it shows the message and the trace. Database errors are exceptions too; they are no longer printed with the SQL.
+
+Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` and `Referrer-Policy: strict-origin-when-cross-origin`.
+
+The best layout points the web server's document root at a folder that only holds `index.php` and the public assets. When that is not possible, the `.htaccess` that comes with the framework turns off directory listings and returns 403 for `flavor/`, `cache/`, `languages/`, `tests/`, `vendor/`, `.git`, `config.php`, Composer and tool files, and the PHP files and views under `app/`. On nginx, write the same rules in the server block.
+
+The file cache lives in `cache/` (it used to be `/tmp/flavor`, shared with every user of the server). Set `define('Cache_Dir', '/some/private/path');` to move it. It only stores arrays and scalar values: an object comes back as `__PHP_Incomplete_Class`.
+
+`restful` controllers send no CORS headers by default. To let other sites call an API, list their origins:
+
+```php
+class api_controller extends restful {
+    protected $corsOrigins = ['https://app.example.com'];
+}
+```
+
+The bundled jQuery is 3.7.1 and the multiapp Bootstrap is 3.4.1. jQuery 3 removed some old APIs, such as `.size()`, `.load(fn)`, `.error()` and `$.browser`, so check your own scripts and plugins, or add [jQuery Migrate](https://github.com/jquery/jquery-migrate) while you update them.
+
 ## Development
 
 Install the development tools with [Composer](https://getcomposer.org/):

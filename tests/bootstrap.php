@@ -16,6 +16,8 @@ define('DB_name', getenv('DB_NAME') ?: 'flavor_test');
 define('DB_User', getenv('DB_USER') ?: 'flavor');
 define('DB_Password', getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : 'flavor');
 define('DB_Port', getenv('DB_PORT') ?: false);
+// Keep the cache tests out of the project's cache/ folder.
+define('Cache_Dir', sys_get_temp_dir() . DIRSEP . 'flavor-tests-' . getmypid());
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
