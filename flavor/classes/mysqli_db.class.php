@@ -13,11 +13,19 @@ class mysqli_db extends singleton implements data {
 	protected $connectionId;
 	protected $query_result;
 	protected $transaction = false;
+	protected $dbServer;
+	protected $dbPort;
 	
 	protected function __construct() {
-		$this->dbServer = DB_Server . ((DB_Port) ? ':' . DB_Port : '');
+		// PHP 8.1+ makes mysqli throw by default; keep the framework's own
+		// error handling (false return values + errorInfo()).
+		mysqli_report(MYSQLI_REPORT_OFF);
 
-		$this->connectionId = @mysqli_connect($this->dbServer, DB_User, DB_Password);
+		// mysqli does not accept 'host:port': the port is a separate argument.
+		$this->dbServer = DB_Server;
+		$this->dbPort = (DB_Port) ? (int) DB_Port : null;
+
+		$this->connectionId = @mysqli_connect($this->dbServer, DB_User, DB_Password, '', $this->dbPort);
 
 		if ($this->connectionId && DB_name != '') {
 			if (!@mysqli_select_db($this->connectionId, DB_name)) {
@@ -29,7 +37,7 @@ class mysqli_db extends singleton implements data {
 	}
 	
 	public static function getInstance($class=null) {
-		return parent::getInstance(get_class());
+		return parent::getInstance(__CLASS__);
 	}
 			
 	public function query($sql) { 
@@ -129,8 +137,16 @@ class mysqli_db extends singleton implements data {
 		return mysqli_real_escape_string($this->connectionId, $msg);
 	}
 	
-	public function errorInfo($sql = '') { 
-		return '<u>SQL ERROR</u> <br /><br />' . @mysqli_error($this->connectionId) . '<br /><br /><u>SQL ERROR NUMBER</u> <br /><br />' . @mysqli_errno($this->connectionId) . (($sql != '') ? '<br /><br /><u>SQL</u><br /><br />' . $sql : '') . '<br />';
+	public function errorInfo($sql = '') {
+		// Before a connection exists, mysqli_error() would throw a TypeError in PHP 8.
+		if ($this->connectionId instanceof mysqli) {
+			$error = mysqli_error($this->connectionId);
+			$errno = mysqli_errno($this->connectionId);
+		} else {
+			$error = mysqli_connect_error();
+			$errno = mysqli_connect_errno();
+		}
+		return '<u>SQL ERROR</u> <br /><br />' . $error . '<br /><br /><u>SQL ERROR NUMBER</u> <br /><br />' . $errno . (($sql != '') ? '<br /><br /><u>SQL</u><br /><br />' . $sql : '') . '<br />';
 	}
 	
 	public function close() {

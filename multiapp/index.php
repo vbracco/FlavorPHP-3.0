@@ -9,8 +9,8 @@
 <?php
 error_reporting (E_ALL);
 
-if (!version_compare(PHP_VERSION, '5.3.0', '>=')) {
-    die("FlavorPHP 2.0 needs PHP 5.3.x or higher to run. You are currently running PHP ".PHP_VERSION.".");
+if (!version_compare(PHP_VERSION, '8.1.0', '>=')) {
+    die("FlavorPHP needs PHP 8.1 or higher to run. You are currently running PHP ".PHP_VERSION.".");
 }
 
 define('DIRSEP', DIRECTORY_SEPARATOR);
