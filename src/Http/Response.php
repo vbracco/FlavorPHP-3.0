@@ -140,7 +140,7 @@ class Response {
 		$values = array();
 		foreach ((array) $value as $item) {
 			$item = (string) $item;
-			if (preg_match("/[\r\n\0]/", $item)) {
+			if (preg_match('/[\r\n\x00]/', $item)) {
 				throw new \InvalidArgumentException('Invalid header value');
 			}
 			$values[] = $item;
