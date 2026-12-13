@@ -10,11 +10,12 @@ define('APPDIR', 'app');
 define('Path', '/');
 define('requiresBD', false);
 define('DB_Engine', 'mysqli');
-define('DB_Server', 'localhost');
-define('DB_name', '');
-define('DB_User', '');
-define('DB_Password', '');
-define('DB_Port', false);
+// The integration tests use these; see tests/Integration/DatabaseTestCase.php.
+define('DB_Server', getenv('DB_HOST') ?: '127.0.0.1');
+define('DB_name', getenv('DB_NAME') ?: 'flavor_test');
+define('DB_User', getenv('DB_USER') ?: 'flavor');
+define('DB_Password', getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : 'flavor');
+define('DB_Port', getenv('DB_PORT') ?: false);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 

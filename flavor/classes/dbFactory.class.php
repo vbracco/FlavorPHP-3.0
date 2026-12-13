@@ -24,7 +24,8 @@ class dbFactory {
 		if ($strategy === 'mysql') {
 			$strategy = 'mysqli';
 		}
-		$dbm = array('mysqli','pgsql');
+		// Only MySQL / MariaDB through mysqli is available.
+		$dbm = array('mysqli');
 		if (!in_array($strategy,$dbm)) {
 			throw new Exception('Invalid parameter for Data Base Strategy');
 		}
@@ -32,9 +33,6 @@ class dbFactory {
 			switch ($strategy) {
 				case 'mysqli' :
 					$this->strategy = mysqli_db::getInstance();
-					break;
-				case 'pgsql' :
-					$this->strategy = pgsql_db::getInstance();
 					break;
 			}
 		} catch(Exception $e) {
@@ -52,6 +50,25 @@ class dbFactory {
 		}
 	}
 	
+	/**
+	 * @param array<int, mixed> $params
+	 */
+	public function execute($sql, array $params = array()) {
+		try {
+			return $this->strategy->execute($sql, $params);
+		} catch(Exception $e) {
+			echo $e->getMessage();
+			exit();
+		}
+	}
+
+	public function quoteIdentifier($name) {
+		return $this->strategy->quoteIdentifier($name);
+	}
+
+	/**
+	 * @deprecated Use execute() with parameters.
+	 */
 	public function buildArray($query, $assoc_ary = false) {
 		try {
 			return $this->strategy->buildArray($query, $assoc_ary);

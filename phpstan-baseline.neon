@@ -13,18 +13,6 @@ parameters:
 			path: flavor/classes/activeRecord.class.php
 
 		-
-			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
-			identifier: greater.alwaysTrue
-			count: 1
-			path: flavor/classes/activeRecord.class.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: flavor/classes/activeRecord.class.php
-
-		-
 			message: '#^Class singleton referenced with incorrect case\: Singleton\.$#'
 			identifier: class.nameCase
 			count: 1
@@ -59,12 +47,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: flavor/classes/cookie.class.php
-
-		-
-			message: '#^Call to static method getInstance\(\) on an unknown class pgsql_db\.$#'
-			identifier: class.notFound
-			count: 1
-			path: flavor/classes/dbFactory.class.php
 
 		-
 			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'

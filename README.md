@@ -24,6 +24,27 @@ define('DB_Engine', 'mysqli');
 
 If `DB_Engine` is missing or empty, `mysqli` is used. Existing configs that still say `'mysql'` keep working: they are served by the `mysqli` driver.
 
+## Models and SQL
+
+Models send every value as a bound parameter of a prepared statement, and check table and column names against the table before they reach the SQL. Methods that take a column name (`findBy()`, `findAllBy()`, the `$fields` and `$order` of `findAll()`) throw `InvalidArgumentException` when it is not a column of the table, and `$limit` must be a number or `offset, count`.
+
+The `$extra` argument of `findAll()` and the SQL of `findBySql()` and `findAllBySql()` are raw SQL. Never build them from user input: write `?` placeholders and pass the values in the last argument.
+
+```php
+$posts = $post->findAll('id, title', 'created DESC', 10, 'WHERE author_id = ? AND status = ?', [$authorId, 'published']);
+$post->findBySql('SELECT * FROM posts WHERE slug = ? LIMIT 1', [$slug]);
+```
+
+`prepareFromArray($this->data)` assigns only table columns and never the primary key. To limit a form to some columns, list them in the model:
+
+```php
+class post extends models {
+    protected $fillable = ['title', 'body'];
+}
+```
+
+A model can also name its table with `protected $table = 'blog_posts';`. `save()` inserts only the columns you assigned, so the others keep their database default, and an empty value for a nullable column that does not hold text (a number or a date) is stored as `NULL`. This makes models work with MySQL's strict SQL mode.
+
 ## Development
 
 Install the development tools with [Composer](https://getcomposer.org/):
@@ -36,8 +57,10 @@ Then run the same checks as CI:
 
 ```sh
 composer lint      # php -l on every PHP file
-composer test      # PHPUnit
+composer test      # PHPUnit (unit tests, and integration tests when MySQL is reachable)
 composer analyse   # PHPStan (level 5, existing issues listed in phpstan-baseline.neon)
 ```
 
-GitHub Actions runs the lint and the tests on PHP 8.1, 8.2, 8.3 and 8.4, and PHPStan on PHP 8.3. When you fix an issue listed in `phpstan-baseline.neon`, remove its entry, or regenerate the file with `vendor/bin/phpstan analyse --generate-baseline`.
+The integration tests in `tests/Integration` create and drop the tables `posts` and `settings`. By default they connect to `flavor_test` on `127.0.0.1` as user `flavor` with password `flavor`; set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` to use another database, never a production one. Without a reachable database they are skipped.
+
+GitHub Actions runs the lint and the tests on PHP 8.1, 8.2, 8.3 and 8.4 against MySQL 8.4, and PHPStan on PHP 8.3. When you fix an issue listed in `phpstan-baseline.neon`, remove its entry, or regenerate the file with `vendor/bin/phpstan analyse --generate-baseline`.

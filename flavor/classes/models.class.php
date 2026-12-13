@@ -79,7 +79,7 @@ class models extends activeRecord {
 									die("Fatal Error: No existe la funcion {$function} que usa  el campo '{$campo}'");
 								}
 							} else {
-								if(!preg_match($rule['rule'], $valor)) {                    
+								if(!preg_match($rule['rule'], (string) $valor)) {                    
 									$this->validateErrors[] = array($campo => array ('message' => $rule['message']));
 								}
 							}
