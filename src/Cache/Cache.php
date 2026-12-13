@@ -2,7 +2,7 @@
 
 namespace Flavor\Cache;
 
-use Flavor\Support\Singleton;
+use Flavor\Container\Container;
 
 /**
  * Cache Class
@@ -32,7 +32,7 @@ use Flavor\Support\Singleton;
  * @see Singleton
  * @abstract
  **/
-abstract class Cache extends Singleton {
+abstract class Cache {
 	
 	/**
 	 * Define el tipo de cache que se va a usar.
@@ -63,7 +63,7 @@ abstract class Cache extends Singleton {
 	 * @return Cache
 	 **/
 	public static function getInstance($class = null) {
-		return parent::getInstance(Cache::CACHE_TYPE);
+		return Container::getDefault()->get(self::CACHE_TYPE);
 	}
 
 	

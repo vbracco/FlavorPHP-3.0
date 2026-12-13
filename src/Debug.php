@@ -2,7 +2,7 @@
 
 namespace Flavor;
 
-use Flavor\Support\Singleton;
+use Flavor\Support\LegacyInstance;
 
 /**
  * Debug class
@@ -15,7 +15,10 @@ use Flavor\Support\Singleton;
  * @package debug
  **/
 
-class Debug extends Singleton{
+class Debug {
+
+	use LegacyInstance;
+
 	/**
 	 * Va guardando la informacion que el desarrollador va enviando usando $debug->log(...);
 	 *
@@ -35,9 +38,6 @@ class Debug extends Singleton{
 		
 	}
 	
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 	
 	public function makeDebugBox($content = ''){
 		return '<div style="border:1px solid #000; min-height:20px; background:#efefef; padding: 0; width:90%;margin:0 auto 10px auto; font-size:11px; position:relative;">

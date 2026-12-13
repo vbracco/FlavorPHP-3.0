@@ -4,7 +4,6 @@ namespace Flavor\Database;
 
 // Create the interface for data management
 interface DriverInterface {	
-	public static function getInstance();	
 	public function query($sql);
 	public function execute($sql, array $params = array());
 	public function quoteIdentifier($name);

@@ -2,6 +2,7 @@
 
 namespace Flavor\Routing;
 
+use Flavor\Container\Container;
 use Flavor\Controller\Controller;
 use Flavor\Controller\RestController;
 use Flavor\Support\Registry;
@@ -18,8 +19,11 @@ class Router{
 	private $routes = array();
 	private $parts;
 	
-	public function __construct() {
-		$this->registry = Registry::getInstance();
+	private $container;
+
+	public function __construct(Registry $registry, Container $container) {
+		$this->registry = $registry;
+		$this->container = $container;
 		$this->getRoutes();
 	}
 	
@@ -32,7 +36,7 @@ class Router{
 		$this->registry->action = $action;
 		
 		$class = $controller."_controller";
-		$controller = new $class();
+		$controller = $this->container->make($class);
 
 		if(!$this->isAction($controller, $action)) {
 			$this->notFound();

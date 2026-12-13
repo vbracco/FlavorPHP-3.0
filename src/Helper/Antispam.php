@@ -2,22 +2,23 @@
 
 namespace Flavor\Helper;
 
+use Flavor\Support\LegacyInstance;
 use Flavor\Support\Registry;
-use Flavor\Support\Singleton;
 
-class Antispam extends Singleton {
+class Antispam {
+
+	use LegacyInstance;
+
 	
 	protected $registry;
 	protected $path;
 	
-	public function __construct() {
-		$this->registry = Registry::getInstance();
-		$this->path = $this->registry["path"];		
+	public function __construct(Registry $registry) {
+		$this->registry = $registry;
+		$this->path = $registry["path"];		
 	}	
 	
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}	
+	
 	
 	public function isSpam($value) {
 		$valid = false;

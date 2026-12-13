@@ -2,21 +2,27 @@
 
 namespace Flavor\Helper;
 
+use Flavor\Support\LegacyInstance;
 use Flavor\Http\Session;
 use Flavor\Support\Registry;
-use Flavor\Support\Singleton;
 use InvalidArgumentException;
 
-class Html extends Singleton {
+class Html {
+
+	use LegacyInstance;
+
 
 	protected $registry;
 	protected $validateErrors;
 	protected $path;
 	public $type = "views";
 
-	public function __construct() {
-		$this->registry = Registry::getInstance();
-		$this->path = $this->registry["path"];
+	protected $session;
+
+	public function __construct(Registry $registry, Session $session) {
+		$this->registry = $registry;
+		$this->path = $registry["path"];
+		$this->session = $session;
 	}
 
 	public function useTheme($name) {
@@ -24,9 +30,6 @@ class Html extends Singleton {
 		$this->type= "themes/".$this->type;
 	}
 
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 
 	public function includeCanonical($url = "") {
 		$canonical = "<link rel=\"canonical\" href=\"".e($this->path.$url)."\" />";
@@ -137,14 +140,14 @@ class Html extends Singleton {
 	 * Hidden field with the session's CSRF token, for forms not opened with form().
 	 */
 	public function csrfField() {
-		return "<input type=\"hidden\" name=\"".Session::CSRF_KEY."\" value=\"".e(Session::getInstance()->csrfToken())."\" />";
+		return "<input type=\"hidden\" name=\"".Session::CSRF_KEY."\" value=\"".e($this->session->csrfToken())."\" />";
 	}
 
 	/**
 	 * <meta name="csrf-token"> for scripts: send its content in the X-CSRF-Token header.
 	 */
 	public function csrfMeta() {
-		return "<meta name=\"csrf-token\" content=\"".e(Session::getInstance()->csrfToken())."\" />";
+		return "<meta name=\"csrf-token\" content=\"".e($this->session->csrfToken())."\" />";
 	}
 
 	private function csrfFieldFor($method) {

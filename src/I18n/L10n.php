@@ -2,20 +2,20 @@
 
 namespace Flavor\I18n;
 
-use Flavor\Support\Singleton;
+use Flavor\Support\LegacyInstance;
 use InvalidArgumentException;
 use gettext;
 use streams;
 
-class L10n extends Singleton {
+class L10n {
+
+	use LegacyInstance;
+
 	
 	protected $gettext;
 	protected $input;
 	protected $language=NULL;
 	
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 
 	public function __($string){
 		if(is_null($this->language)){

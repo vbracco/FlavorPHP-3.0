@@ -9,10 +9,8 @@
 <?php
 
 abstract class appcontroller extends \Flavor\Controller\Controller {
-	
-	public function __construct() {		
-		parent::__construct();
-	}
+	// Shared code for every controller of the application. If you add a constructor,
+	// call parent::__construct($container) with the Flavor\\Container\\Container it receives.
 }
 
 ?>

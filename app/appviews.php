@@ -9,11 +9,7 @@
 <?php
 
 class appviews extends \Flavor\View\View {
-
-	public function __construct() {
-		parent::__construct();
-	}
-	
+	// Shared code for every view of the application.
 }
 
 ?>

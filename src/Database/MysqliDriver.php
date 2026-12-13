@@ -2,12 +2,15 @@
 
 namespace Flavor\Database;
 
+use Flavor\Support\LegacyInstance;
 use Exception;
-use Flavor\Support\Singleton;
 use mysqli;
 use mysqli_result;
 
-class MysqliDriver extends Singleton implements DriverInterface {
+class MysqliDriver implements DriverInterface {
+
+	use LegacyInstance;
+
 
 	protected $connectionId;
 	protected $query_result;
@@ -19,7 +22,7 @@ class MysqliDriver extends Singleton implements DriverInterface {
 	protected $dbServer;
 	protected $dbPort;
 	
-	protected function __construct() {
+	public function __construct() {
 		// PHP 8.1+ makes mysqli throw by default; keep the framework's own
 		// error handling (false return values + errorInfo()).
 		mysqli_report(MYSQLI_REPORT_OFF);
@@ -39,9 +42,6 @@ class MysqliDriver extends Singleton implements DriverInterface {
 		}
 	}
 	
-	public static function getInstance($class=null) {
-		return parent::getInstance(__CLASS__);
-	}
 			
 	public function query($sql) { 
 		if ($sql != '') {

@@ -24,7 +24,7 @@ final class ThemesTest extends TestCase
     private function render(string $template, array $vars): string
     {
         file_put_contents($this->file, $template);
-        $themes = new \Flavor\View\Theme();
+        $themes = \Flavor\Container\Container::getDefault()->make(\Flavor\View\Theme::class);
         foreach ($vars as $name => $value) {
             $themes->$name = $value;
         }

@@ -2,10 +2,13 @@
 
 namespace Flavor\Http;
 
+use Flavor\Support\LegacyInstance;
 use ArrayAccess;
-use Flavor\Support\Singleton;
 
-class Session extends Singleton implements ArrayAccess {
+class Session implements ArrayAccess {
+
+	use LegacyInstance;
+
 
 	const CSRF_KEY = '_csrf_token';
 
@@ -21,9 +24,6 @@ class Session extends Singleton implements ArrayAccess {
 		}
 	}
 
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 
 	/**
 	 * Whether the current request came over HTTPS (directly or through a proxy that says so).

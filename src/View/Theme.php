@@ -40,9 +40,9 @@ class Theme{
 	/** @var array<int, string> */
 	protected $echoVars=array(); //expresiones PHP de las variables {$nombre} que se imprimen escapadas
 
-	public function __construct(){
-		$this->l10n = L10n::getInstance();
-		$this->html = Html::getInstance();
+	public function __construct(L10n $l10n, Html $html){
+		$this->l10n = $l10n;
+		$this->html = $html;
 	}
 
 	public function __set($name, $value){

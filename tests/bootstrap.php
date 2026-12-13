@@ -24,5 +24,6 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 require_once dirname(__DIR__) . '/src/Autoloader.php';
 Flavor\Autoloader::register(Absolute_Path, APPDIR);
 
-// controller, views, html and ajax read the base path from the registry.
-Flavor\Support\Registry::getInstance()->path = Path;
+// The same services as a request, without dispatching it. It becomes the default
+// container, which getInstance() and models created with "new" use.
+(new Flavor\Application())->container();

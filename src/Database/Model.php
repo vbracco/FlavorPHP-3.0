@@ -2,6 +2,7 @@
 
 namespace Flavor\Database;
 
+use Flavor\Support\Registry;
 use LogicException;
 
 class Model extends ActiveRecord {
@@ -9,8 +10,8 @@ class Model extends ActiveRecord {
 	protected $validate;
 	protected $filter;
 	
-	public function __construct() {
-		parent::__construct();
+	public function __construct(?Registry $registry = null) {
+		parent::__construct($registry);
 		
 		$this->validate = NULL;
 		$this->filter = NULL;

@@ -3,6 +3,7 @@
 namespace Flavor\View;
 
 use Exception;
+use Flavor\Container\Container;
 use Flavor\Helper\Ajax;
 use Flavor\Helper\Html;
 use Flavor\Http\Cookie;
@@ -22,14 +23,19 @@ class View {
 	protected $cookie;
 	protected $l10n;
 
-	public function __construct() {
-		$this->registry = Registry::getInstance();
+	/**
+	 * The container passes every argument. An appviews class with its own constructor
+	 * can call parent::__construct() without them: they come from the default container.
+	 */
+	public function __construct(?Registry $registry = null, ?Html $html = null, ?Session $session = null, ?Cookie $cookie = null, ?Ajax $ajax = null, ?L10n $l10n = null) {
+		$container = Container::getDefault();
+		$this->registry = $registry ?? $container->get(Registry::class);
 		$this->path = $this->registry["path"];
-		$this->html = Html::getInstance();		
-		$this->session = Session::getInstance();
-		$this->cookie = Cookie::getInstance();
-		$this->ajax = new Ajax();
-		$this->l10n = L10n::getInstance();
+		$this->html = $html ?? $container->get(Html::class);
+		$this->session = $session ?? $container->get(Session::class);
+		$this->cookie = $cookie ?? $container->get(Cookie::class);
+		$this->ajax = $ajax ?? $container->get(Ajax::class);
+		$this->l10n = $l10n ?? $container->get(L10n::class);
 	}
 	
 	public function __set($name, $value){

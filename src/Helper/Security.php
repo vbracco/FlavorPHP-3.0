@@ -2,11 +2,11 @@
 
 namespace Flavor\Helper;
 
+use Flavor\Support\LegacyInstance;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMText;
-use Flavor\Support\Singleton;
 
 /**
  * Cleans user HTML (comments, posts) so it can be shown without running scripts.
@@ -18,7 +18,10 @@ use Flavor\Support\Singleton;
  *
  * For plain text use e() instead: it escapes everything.
  */
-class Security extends Singleton {
+class Security {
+
+	use LegacyInstance;
+
 
 	const STRICT_TAGS = array('blockquote', 'code', 'em', 'i', 'strong', 'b', 'a', 'br');
 	const DEFAULT_TAGS = array('p', 'ol', 'ul', 'li', 'a', 'abbr', 'acronym', 'blockquote', 'code', 'pre', 'em', 'i', 'strong', 'b', 'del', 'br', 'span', 'div', 'img');
@@ -35,9 +38,6 @@ class Security extends Singleton {
 	// Elements removed together with everything inside them.
 	const DROP_WITH_CONTENT = array('script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'template', 'noscript', 'textarea', 'title', 'xmp', 'svg', 'math', 'head', 'select', 'option');
 
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 
 	/**
 	 * @param mixed $source a string, or an array whose string values are cleaned

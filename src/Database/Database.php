@@ -10,7 +10,7 @@ class Database {
 	
 	const DEFAULT_ENGINE = 'mysqli';
 
-	public function __construct($strategy = self::DEFAULT_ENGINE) {
+	public function __construct($strategy = self::DEFAULT_ENGINE, ?DriverInterface $driver = null) {
 		$strategy = strtolower(trim((string) $strategy));
 		if ($strategy === '') {
 			$strategy = self::DEFAULT_ENGINE;
@@ -26,7 +26,7 @@ class Database {
 			throw new Exception('Invalid parameter for Data Base Strategy');
 		}
 		// A connection error is thrown as an exception: errorHandler shows it only in debug mode.
-		$this->strategy = MysqliDriver::getInstance();
+		$this->strategy = $driver ?? new MysqliDriver();
 	}
 	
 	public function query($sql) {

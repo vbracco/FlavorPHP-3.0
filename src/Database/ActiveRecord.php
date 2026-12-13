@@ -4,6 +4,7 @@ namespace Flavor\Database;
 
 use ArrayAccess;
 use Exception;
+use Flavor\Container\Container;
 use Flavor\Support\Inflector;
 use Flavor\Support\Registry;
 use InvalidArgumentException;
@@ -41,8 +42,12 @@ class ActiveRecord implements ArrayAccess {
 	/** @var array<string, array{columns: array<string, array<string, mixed>>, key: string}> */
 	private static $schemaCache = array();
 
-	public function __construct() {
-		$this->registry = Registry::getInstance();
+	/**
+	 * Models are usually created with "new post()": then the registry (and its database
+	 * connection) come from the default container.
+	 */
+	public function __construct(?Registry $registry = null) {
+		$this->registry = $registry ?? Container::getDefault()->get(Registry::class);
 		$this->validateErrors = $this->registry->validateErrors;
 		$this->filterErrors = $this->registry->filterErrors;
 

@@ -27,7 +27,7 @@ final class ViewsTest extends TestCase
 
     public function testAViewVariableCannotChangeTheIncludedFile(): void
     {
-        $views = new \Flavor\View\View();
+        $views = \Flavor\Container\Container::getDefault()->make(\Flavor\View\View::class);
         $views->__set('title', '<Hola>');
         $views->__set('path', '/etc/passwd'); // views has a protected $path: this is a view variable
 
