@@ -32,7 +32,7 @@ abstract class DatabaseTestCase extends TestCase
 
         $registry = \Flavor\Support\Registry::getInstance();
         if (!isset($registry['db'])) {
-            $registry['db'] = new \Flavor\Database\Database('mysqli');
+            $registry['db'] = new \Flavor\Database\Database(getenv('FLAVOR_DB_ENGINE') ?: 'mysqli');
         }
     }
 

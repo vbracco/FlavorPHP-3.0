@@ -20,13 +20,29 @@ class Database {
 		if ($strategy === 'mysql') {
 			$strategy = 'mysqli';
 		}
-		// Only MySQL / MariaDB through mysqli is available.
-		$dbm = array('mysqli');
+		if ($strategy === 'pdo_mysql') {
+			$strategy = 'pdo';
+		}
+		// MySQL / MariaDB, through mysqli or PDO.
+		$dbm = array('mysqli', 'pdo');
 		if (!in_array($strategy,$dbm)) {
 			throw new Exception('Invalid parameter for Data Base Strategy');
 		}
 		// A connection error is thrown as an exception: errorHandler shows it only in debug mode.
-		$this->strategy = $driver ?? new MysqliDriver();
+		$this->strategy = $driver ?? ($strategy === 'pdo' ? new PdoDriver() : new MysqliDriver());
+	}
+
+	/** The connection character set: DB_Charset in config.php, utf8mb4 by default. */
+	public static function charset() {
+		$charset = defined('DB_Charset') ? (string) constant('DB_Charset') : 'utf8mb4';
+		if (!preg_match('/^[A-Za-z0-9_]+$/', $charset)) {
+			throw new Exception('Invalid DB_Charset');
+		}
+		return $charset;
+	}
+
+	public function driver(): DriverInterface {
+		return $this->strategy;
 	}
 	
 	public function query($sql) {

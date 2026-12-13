@@ -188,6 +188,25 @@ class ActiveRecord implements ArrayAccess {
 		$this->isValid = false;
 	}
 
+	/**
+	 * Cleans the values before save(). Flavor\Database\Model applies its $filter rules.
+	 *
+	 * @param array<string, mixed> $datos
+	 * @return array<string, mixed>
+	 */
+	public function doFilter($datos) {
+		return $datos;
+	}
+
+	/**
+	 * Whether the values may be saved. Flavor\Database\Model checks its $validate rules.
+	 *
+	 * @param array<string, mixed> $datos
+	 */
+	public function validates($datos) {
+		return true;
+	}
+
 	public function save() {
 		$this->record =	$this->doFilter($this->record);
 		$this->isValid = $this->validates($this->record);

@@ -10,6 +10,7 @@ use mysqli_result;
 class MysqliDriver implements DriverInterface {
 
 	use LegacyInstance;
+	use LegacySqlBuilder;
 
 
 	protected $connectionId;
@@ -37,6 +38,9 @@ class MysqliDriver implements DriverInterface {
 			if (!@mysqli_select_db($this->connectionId, DB_name)) {
 				throw new Exception($this->errorInfo());
 			}
+			if (!@mysqli_set_charset($this->connectionId, Database::charset())) {
+				throw new Exception($this->errorInfo());
+			}
 		} else {
 			throw new Exception($this->errorInfo());
 		}
@@ -54,7 +58,7 @@ class MysqliDriver implements DriverInterface {
 		}
 		$this->affected_rows = mysqli_affected_rows($this->connectionId);
 		$this->stringify_rows = false;
-		return ($this->query_result) ? $this->query_result : false;
+		return $this->query_result;
 	}
 
 	/**
@@ -117,46 +121,6 @@ class MysqliDriver implements DriverInterface {
 		return '`' . str_replace('`', '``', (string) $name) . '`';
 	}
 	
-	/**
-	 * @deprecated Values are escaped and copied into the SQL. Use execute() with parameters.
-	 */
-	public function buildArray($query, $assoc_ary = false) {
-		if (!is_array($assoc_ary)) {
-			throw new Exception('Is not a valid array');
-		}
-
-		$fields = array();
-		$values = array();
-		if ($query == 'INSERT') {
-			foreach ($assoc_ary as $key => $var) {
-				$fields[] = "`{$key}`";
-
-				if (is_null($var)) {
-					$values[] = 'NULL';
-				} elseif (is_string($var)) {
-					$values[] = "'" . $this->sql_escape($var) . "'";
-				} else {
-					$values[] = (is_bool($var)) ? intval($var) : $var;
-				}
-			}
-
-			$query = ' (' . implode(', ', $fields) . ') VALUES (' . implode(', ', $values) . ')';
-		} else if ($query == 'UPDATE' || $query == 'SELECT') {
-			$values = array();
-			foreach ($assoc_ary as $key => $var) {
-				if (is_null($var)) {					
-					array_push($values, "`{$key}` = NULL");
-				} elseif (is_string($var) and !is_numeric($var)) {
-					array_push($values, "`{$key}` = '".$this->sql_escape($var)."'");
-				} else {
-					array_push($values, (is_bool($var)) ? "`{$key}` = ".intval($var) : "`".$key."` = $var");
-				}
-			}
-			$query = implode(($query == 'UPDATE') ? ', ' : ' AND ', $values);
-		}
-
-		return $query;
-	}
 	
 	public function fetchRow() {
 		$row = mysqli_fetch_assoc($this->query_result);
@@ -196,11 +160,7 @@ class MysqliDriver implements DriverInterface {
 	} 
 	
 	public function numRows() {
-		$re = @mysqli_num_rows($this->query_result);
-		if ($re === false) {
-			throw new Exception($this->errorInfo());
-		}
-		return $re;
+		return mysqli_num_rows($this->query_result);
 	}
 	
 	/**

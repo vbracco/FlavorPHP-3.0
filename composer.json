@@ -5,7 +5,6 @@
     "license": "MIT",
     "require": {
         "php": ">=8.1",
-        "ext-mysqli": "*",
         "ext-dom": "*",
         "ext-libxml": "*"
     },
@@ -31,5 +30,9 @@
         "lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null",
         "test": "phpunit",
         "analyse": "phpstan analyse --memory-limit=1G"
+    },
+    "suggest": {
+        "ext-mysqli": "MySQL and MariaDB through mysqli (DB_Engine mysqli, the default)",
+        "ext-pdo_mysql": "MySQL and MariaDB through PDO (DB_Engine pdo)"
     }
 }

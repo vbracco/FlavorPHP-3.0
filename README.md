@@ -4,7 +4,7 @@ FlavorPHP 4.0 is the next version of FlavorPHP 3.0, for PHP 8.1 and later. It is
 
 FlavorPHP aims to empower its users to rapidly develop web applications in an easy to use way.
 
-FlavorPHP 4.0 is in development and changes the framework's API. See [Upgrading from 3.0](#upgrading-from-30).
+FlavorPHP 4.0 changes the framework's layout and API. See [UPGRADE-4.0.md](UPGRADE-4.0.md).
 
 ## Layout
 
@@ -22,32 +22,9 @@ Assets live in `public/`: `includeJs('app')` points to `public/js/app.js`, `incl
 
 ## Upgrading from 3.0
 
-The framework's classes now live in namespaces under `src/`, loaded by FlavorPHP's own autoloader (`Flavor\Autoloader`), without Composer:
+See [UPGRADE-4.0.md](UPGRADE-4.0.md) for the list of changes and the steps to move a 3.0 application. The 3.0 class names keep working as deprecated aliases.
 
-| 3.0 | 4.0 |
-| --- | --- |
-| `controller`, `restful` | `Flavor\Controller\Controller`, `Flavor\Controller\RestController` |
-| `models`, `activeRecord` | `Flavor\Database\Model`, `Flavor\Database\ActiveRecord` |
-| `dbFactory`, `mysqli_db`, `data` | `Flavor\Database\Database`, `Flavor\Database\MysqliDriver`, `Flavor\Database\DriverInterface` |
-| `views`, `themes` | `Flavor\View\View`, `Flavor\View\Theme` |
-| `session`, `cookie` | `Flavor\Http\Session`, `Flavor\Http\Cookie` |
-| `router` | `Flavor\Routing\Router` |
-| `Cache`, `cacheFile` | `Flavor\Cache\Cache`, `Flavor\Cache\FileCache` |
-| `registry`, `singleton`, `inflector` | `Flavor\Support\Registry`, `Flavor\Support\Singleton`, `Flavor\Support\Inflector` |
-| `l10n`, `pluralExpression` | `Flavor\I18n\L10n`, `Flavor\I18n\PluralExpression` |
-| `html`, `ajax`, `pagination`, `security`, `antispam` | `Flavor\Helper\Html`, `Ajax`, `Pagination`, `Security`, `Antispam` |
-| `debug`, `errorHandler` | `Flavor\Debug`, `Flavor\ErrorHandler` |
-
-The 3.0 names still work as aliases, so `class post extends models` keeps running while you update the application. They are deprecated and will be removed in 5.0.
-
-To move a 3.0 application:
-
-1. Copy `app/`, `config.php` and `languages/` into the 4.0 project.
-2. Move the assets: `app/libs/js/` to `public/js/`, `app/views/css/` to `public/css/`, `app/views/images/` to `public/images/`, `app/libs/*.css` to `public/libs/`, and `app/themes/<name>/css|js|images` to `public/themes/<name>/`.
-3. Point the document root at `public/`.
-4. Change `extends controller` to `extends \Flavor\Controller\Controller` (or add `use` statements) as you go.
-
-### Services instead of singletons
+## Services and the container
 
 `getInstance()` and the `registry` singleton are replaced by a service container, `Flavor\Container\Container`, with the same `get()` and `has()` methods as PSR-11. `Flavor\Application` registers the framework's services: `path`, `db`, `views`, `themes`, `session`, `cookie`, `router`, `debug`, `html`, `ajax`, `l10n`, `pagination` and `registry`, also available by class name. Each one is built the first time it is used and then shared.
 
@@ -74,7 +51,7 @@ class MyApplication extends Flavor\Application {
 
 `X::getInstance()` still works and returns the same object the framework injects, but it is deprecated. Models created with `new post()` and controllers or `appviews` that call `parent::__construct()` without arguments take their services from the default container. `$this->registry` keeps the values of the request (`validateErrors`, `action`) and still returns services by name (`$this->registry->db`).
 
-### Requests, responses and routes
+## Requests, responses and routes
 
 Each request is a `Flavor\Http\Request` and each answer a `Flavor\Http\Response`. Both are immutable and use PSR-7's method names (`getMethod()`, `getHeaderLine()`, `getParsedBody()`, `withHeader()`...). They are the framework's own classes, since FlavorPHP has no dependencies. In a controller, the request is `$this->request`.
 
@@ -112,15 +89,14 @@ The project’s code is provided as-is, and is not actively maintained.
 
 ## Database drivers
 
-The legacy `mysql` driver (`mysql_db.class.php`, built on the `ext/mysql` functions removed in PHP 7.0) has been removed. `mysqli` is now the default database engine.
-
-Set it in `config.php`:
+FlavorPHP talks to MySQL and MariaDB through `mysqli` (the default) or PDO (`pdo_mysql`). Choose one in `config.php`:
 
 ```php
-define('DB_Engine', 'mysqli');
+define('DB_Engine', 'pdo');         // or 'mysqli'
+define('DB_Charset', 'utf8mb4');    // the default
 ```
 
-If `DB_Engine` is missing or empty, `mysqli` is used. Existing configs that still say `'mysql'` keep working: they are served by the `mysqli` driver.
+Both drivers use real prepared statements, return rows as strings (or `null`), and throw an exception with the SQL error on failure. If `DB_Engine` is missing or empty, `mysqli` is used. Configs that still say `'mysql'` keep working: the legacy `ext/mysql` driver was removed and they are served by `mysqli`. The connection now uses `DB_Charset` (`utf8mb4` unless you set another).
 
 ## Escaping output
 
@@ -236,9 +212,9 @@ Then run the same checks as CI:
 ```sh
 composer lint      # php -l on every PHP file
 composer test      # PHPUnit (unit tests, and integration tests when MySQL is reachable)
-composer analyse   # PHPStan (level 5, existing issues listed in phpstan-baseline.neon)
+composer analyse   # PHPStan (level 5, no baseline)
 ```
 
 The integration tests in `tests/Integration` create and drop the tables `posts` and `settings`. By default they connect to `flavor_test` on `127.0.0.1` as user `flavor` with password `flavor`; set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` to use another database, never a production one. Without a reachable database they are skipped.
 
-GitHub Actions runs the lint and the tests on PHP 8.1, 8.2, 8.3 and 8.4 against MySQL 8.4, and PHPStan on PHP 8.3. When you fix an issue listed in `phpstan-baseline.neon`, remove its entry, or regenerate the file with `vendor/bin/phpstan analyse --generate-baseline`.
+GitHub Actions runs the lint and the tests on PHP 8.1, 8.2, 8.3 and 8.4 against MySQL 8.4, and PHPStan on PHP 8.3. The integration tests run with both drivers.
