@@ -64,7 +64,41 @@ final class ThemesTest extends TestCase
         $payload = '{${phpinfo()}}$_SERVER";system("id");"';
         $output = $this->render('<p>{comment}</p>', ['comment' => $payload]);
 
-        self::assertSame('<p>' . $payload . '</p>', $output);
+        self::assertSame('<p>' . e($payload) . '</p>', $output);
+    }
+
+    public function testValuesAreEscapedByDefault(): void
+    {
+        $output = $this->render('<p title="{title}">{title}</p><p>{user.name}</p>', [
+            'title' => '"><script>alert(1)</script>',
+            'user' => ['name' => '<b>Ana</b>'],
+        ]);
+
+        self::assertSame(
+            '<p title="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;</p><p>&lt;b&gt;Ana&lt;/b&gt;</p>',
+            $output
+        );
+    }
+
+    public function testRawSuffixPrintsTrustedHtml(): void
+    {
+        $output = $this->render('{content|raw}|{user.bio|raw}|{content}', [
+            'content' => '<b>Hola</b>',
+            'user' => ['bio' => '<i>Bio</i>'],
+        ]);
+
+        self::assertSame('<b>Hola</b>|<i>Bio</i>|&lt;b&gt;Hola&lt;/b&gt;', $output);
+    }
+
+    public function testDollarVariablesAreEscapedUnlessRaw(): void
+    {
+        $output = $this->render('{block $items as $item}[{$item}]{/block}{$user.name}|{$html|raw}', [
+            'items' => ['<a>', 'b&c'],
+            'user' => ['name' => '"Ana"'],
+            'html' => '<br>',
+        ]);
+
+        self::assertSame('[&lt;a&gt;][b&amp;c]&quot;Ana&quot;|<br>', $output);
     }
 
     public function testValuesInsideIfConditionsAreNeverRunAsPhp(): void

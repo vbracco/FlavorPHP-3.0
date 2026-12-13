@@ -64,9 +64,13 @@ class debug extends singleton{
 		return isset($_GET['debug']);
 	}
 	
+	// What ?debug= may show. $_SERVER is never shown: it holds environment variables and secrets.
+	const ALLOWED_DATA = array('GET', 'POST', 'SESSION', 'COOKIE');
+
 	public function getRequestedData(){
-		if(isset($_GET['debug'])){
-			return explode($this->splitter,$_GET['debug']);
+		if(isset($_GET['debug']) && is_string($_GET['debug'])){
+			$requested = array_map('strtoupper', array_map('trim', explode($this->splitter,$_GET['debug'])));
+			return array_values(array_intersect($requested, self::ALLOWED_DATA));
 		}else{
 			return array();
 		}
@@ -82,18 +86,19 @@ class debug extends singleton{
 			$vars = array_merge($vars,$this->getDefaultData());
 		}
 		//Mejorar esto
-		$get = $_GET;
-		$post = $_POST;
-		$session = $_SESSION;
-		$cockie  = $_COOKIE;
-		$server =  $_SERVER;
+		$sources = array(
+			'GET' => $_GET,
+			'POST' => $_POST,
+			'SESSION' => isset($_SESSION) ? $_SESSION : array(),
+			'COOKIE' => $_COOKIE,
+		);
 		if(isset($_SESSION['flavor_php_session']['debug_logs']) && count($_SESSION['flavor_php_session']['debug_logs']) > 0){
 			foreach($_SESSION['flavor_php_session']['debug_logs'] as $key=>$var){
 				$this->data[] = array('title'=>$var['title'],'value'=>$var['value']);
 			}
 		}
 		foreach($vars as $key=>$var){
-			$this->data[] = array('title'=>$var,'value'=>(print_r(${strtolower($var)},1)));
+			$this->data[] = array('title'=>$var,'value'=>print_r($sources[$var], true));
 		}
 	}
 	
@@ -127,7 +132,8 @@ class debug extends singleton{
 		$this->fetchData();
 		$info = '<ul>';
 		foreach($this->data as $key=> $data){
-			$info .= '<li style="border-bottom:1px solid #999;"><h4>'.$data['title'].'</h4><pre>'.$data['value'].'</pre>';
+			$value = is_string($data['value']) ? $data['value'] : print_r($data['value'], true);
+			$info .= '<li style="border-bottom:1px solid #999;"><h4>'.e($data['title']).'</h4><pre>'.e($value).'</pre>';
 		}
 		$info .= '</ul>';
 		return $this->makeDebugBox($info);

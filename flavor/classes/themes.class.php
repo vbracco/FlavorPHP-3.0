@@ -19,6 +19,9 @@
  *  - {nombre} y {arreglo.clave} en el texto se sustituyen por el valor
  *    codificado, de modo que '$', '{' y '}' del valor no se interpretan ni
  *    como interpolacion de PHP ni como etiquetas de la plantilla.
+ *  - Todo valor se escapa para HTML (htmlspecialchars) al imprimirse con {nombre},
+ *    {arreglo.clave} o {$nombre}. Para imprimir HTML de confianza sin escapar se
+ *    usa el sufijo |raw: {nombre|raw}, {arreglo.clave|raw} o {$nombre|raw}.
  *  - {nombre} dentro de una etiqueta que genera codigo ({if}, {elseif},
  *    {block}, {header}, {helper::...}) se compila como una referencia a
  *    $this->vars[...] en lugar de pegar el valor dentro del codigo.
@@ -37,6 +40,8 @@ class themes{
 	protected $output;
 	protected $vars=array(); //variable para apilar las variables que se asignan a la plantilla
 	protected $codeVars=array(); //expresiones PHP de las variables usadas dentro de etiquetas de codigo
+	/** @var array<int, string> */
+	protected $echoVars=array(); //expresiones PHP de las variables {$nombre} que se imprimen escapadas
 
 	public function __construct(){
 		$this->l10n = l10n::getInstance();
@@ -69,6 +74,7 @@ class themes{
 	public function exec($file){
 		$this->file = $file;
 		$this->codeVars = array();
+		$this->echoVars = array();
 		$this->output = file_get_contents($file);
 		$this->registrar_vars();
 		$this->l10n();
@@ -77,6 +83,10 @@ class themes{
 
 		// Marcadores de variables de codigo que no quedaron dentro de una etiqueta valida.
 		$this->output = preg_replace('/'.self::MARK.'V\d+'.self::MARK_END.'/', '', $this->output);
+		// {$nombre}: se imprime escapado, concatenado dentro del echo "...".
+		$this->output = preg_replace_callback('/'.self::MARK.'E(\d+)'.self::MARK_END.'/', function($m){
+			return '".$this->escape('.$this->echo_expression((int)$m[1]).')."';
+		}, $this->output);
 		// Los valores de texto quedan dentro de echo "...": se restauran escapados para esa cadena.
 		$this->output = $this->decode_text($this->output, true);
 
@@ -149,20 +159,37 @@ class themes{
 			if(is_array($v)){
 				//Si es un arreglo, se intenta procesar un nivel mas adentro para sustituir en el theme por lo que tenga: nombredearreglo.dato
 				foreach($v as $_k=>$_v)
-					if(!is_array($_v) && $this->is_printable($_v))
-						$this->output = str_replace('{'.$k.'.'.$_k.'}',$this->encode_text((string)$_v),$this->output);
+					if(!is_array($_v) && $this->is_printable($_v)){
+						$this->output = str_replace('{'.$k.'.'.$_k.'|raw}',$this->encode_text((string)$_v),$this->output);
+						$this->output = str_replace('{'.$k.'.'.$_k.'}',$this->encode_text($this->escape($_v)),$this->output);
+					}
 			}elseif($this->is_printable($v)){
-				// sustituimos directamente las variables {$variable}
-				$this->output = str_replace('{'.$k.'}',$this->encode_text((string)$v),$this->output);
+				// sustituimos directamente las variables {variable}, escapadas salvo con |raw
+				$this->output = str_replace('{'.$k.'|raw}',$this->encode_text((string)$v),$this->output);
+				$this->output = str_replace('{'.$k.'}',$this->encode_text($this->escape($v)),$this->output);
 			}
 		}
 
-		//replacing {$key} format by $this->vars['key']
-		//replacing  {$array.key} format by $this->vars['array']['key']
+		//{$key}, {$array.key} y {$array.key.key}: se imprimen escapados
+		$this->output = preg_replace_callback(
+			'/{\$([^ \.}|]+)(?:\.([^ \.}|]+))?(?:\.([^ \.}|]+))?}/s',
+			function($m){
+				$expression = '$this->vars['.var_export($m[1], true).']';
+				foreach(array_slice($m, 2) as $key){
+					if($key !== '') $expression .= '['.var_export($key, true).']';
+				}
+				$this->echoVars[] = $expression;
+				return self::MARK.'E'.(count($this->echoVars) - 1).self::MARK_END;
+			},
+			$this->output
+		);
+
+		//replacing {$key|raw} format by $this->vars['key'] (sin escapar)
+		//replacing  {$array.key|raw} format by $this->vars['array']['key']
 		$patrones = array(
-			'/{\$([^ \.}]+)}/s',
-			'/{\$([^ \.}]+)\.([^ \.}]+)}/s',
-			'/{\$([^ \.}]+)\.([^ \.}]+)\.([^ \.}]+)}/s'
+			'/{\$([^ \.}|]+)\|raw}/s',
+			'/{\$([^ \.}|]+)\.([^ \.}|]+)\|raw}/s',
+			'/{\$([^ \.}|]+)\.([^ \.}|]+)\.([^ \.}|]+)\|raw}/s'
 		);
 		$reemplazos = array(
 			"{\$this->vars['$1']}",
@@ -170,6 +197,17 @@ class themes{
 			"{\$this->vars['$1']['$2']['$3']}"
 		);
 		$this->output = preg_replace($patrones, $reemplazos, $this->output);
+	}
+
+	protected function echo_expression($index){
+		return isset($this->echoVars[$index]) ? $this->echoVars[$index] : 'null';
+	}
+
+	//Escapa un valor para imprimirlo en HTML.
+	public function escape($value){
+		if(is_array($value)) return 'Array';
+		if(is_object($value) && !method_exists($value, '__toString')) return '';
+		return e($value);
 	}
 
 	//Dentro de una etiqueta de codigo, cambia {variable} y {arreglo.clave} por un marcador

@@ -49,12 +49,6 @@ parameters:
 			path: flavor/classes/cookie.class.php
 
 		-
-			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: flavor/classes/debug.class.php
-
-		-
 			message: '#^Comparison operation "\>\=" between 0 and 0 is always true\.$#'
 			identifier: greaterOrEqual.alwaysTrue
 			count: 1
@@ -287,33 +281,3 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: flavor/helpers/pagination.helper.php
-
-		-
-			message: '#^Property security\:\:\$badAtributes is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: flavor/helpers/security.helper.php
-
-		-
-			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /&\#\(\\d\+\);/me$#'
-			identifier: regexp.pattern
-			count: 1
-			path: flavor/helpers/security.helper.php
-
-		-
-			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /&\#x\(\[a\-f0\-9\]\+\);/mei$#'
-			identifier: regexp.pattern
-			count: 1
-			path: flavor/helpers/security.helper.php
-
-		-
-			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /\<\(\.\*\?\)\>/ie$#'
-			identifier: regexp.pattern
-			count: 1
-			path: flavor/helpers/security.helper.php
-
-		-
-			message: '#^Static method security\:\:removeBadAtributes\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: flavor/helpers/security.helper.php
