@@ -62,7 +62,7 @@ abstract class Cache extends Singleton {
 	 * 
 	 * @return Cache
 	 **/
-	public static function getInstance() {
+	public static function getInstance($class = null) {
 		return parent::getInstance(Cache::CACHE_TYPE);
 	}
 

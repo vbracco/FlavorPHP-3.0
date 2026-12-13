@@ -48,20 +48,20 @@ class cookie extends singleton implements ArrayAccess {
 		return array_key_exists($key, $_COOKIE);
 	}		
 
-	public function offsetSet($offset, $value) {		
+	public function offsetSet(mixed $offset, mixed $value): void {		
 		setcookie($offset, $value, $this->expire, "/");
 	}
 	
-	public function offsetGet($offset) {		
+	public function offsetGet(mixed $offset): mixed {		
 		return $_COOKIE[$offset];
 	}
 
-	public function offsetUnset($offset) {
-		setcookie($key, null, time() - 7 * 24 * 3600);
+	public function offsetUnset(mixed $offset): void {
+		setcookie($offset, "", time() - 7 * 24 * 3600, "/");
 	}
 	
-	public function offsetExists($offset) {
-		return array_key_exists($key, $_COOKIE);
+	public function offsetExists(mixed $offset): bool {
+		return array_key_exists($offset, $_COOKIE);
 	}
 	
 }

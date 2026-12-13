@@ -56,19 +56,19 @@ class session extends singleton implements ArrayAccess {
 		return "";
 	}
 
-	public function offsetExists($offset) {
+	public function offsetExists(mixed $offset): bool {
 		return isset($_SESSION["flavor_fwk_session"][$offset]);
 	}	
 
-	public function offsetSet($offset, $value) {
+	public function offsetSet(mixed $offset, mixed $value): void {
 		$_SESSION["flavor_fwk_session"][$offset] = $value;
 	}
 	
-	public function offsetGet($offset) {
+	public function offsetGet(mixed $offset): mixed {
 		return $_SESSION["flavor_fwk_session"][$offset];
 	}
 
-	public function offsetUnset($offset) {
+	public function offsetUnset(mixed $offset): void {
 		unset($_SESSION["flavor_fwk_session"][$offset]);
 	}
 	

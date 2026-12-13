@@ -1,0 +1,337 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method activeRecord\:\:doFilter\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: flavor/classes/activeRecord.class.php
+
+		-
+			message: '#^Call to an undefined method activeRecord\:\:validates\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: flavor/classes/activeRecord.class.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: flavor/classes/activeRecord.class.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: flavor/classes/activeRecord.class.php
+
+		-
+			message: '#^Class singleton referenced with incorrect case\: Singleton\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: flavor/classes/cache.class.php
+
+		-
+			message: '#^Default value of the parameter \#2 \$expiration \(false\) of method cacheFile\:\:get\(\) is incompatible with type int\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: flavor/classes/cacheFile.class.php
+
+		-
+			message: '#^Method cacheFile\:\:__set\(\) with return type void returns null but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: flavor/classes/cacheFile.class.php
+
+		-
+			message: '#^Result of method cacheFile\:\:set\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: flavor/classes/cacheFile.class.php
+
+		-
+			message: '#^Access to an undefined property controller\:\:\$debug\.$#'
+			identifier: property.notFound
+			count: 4
+			path: flavor/classes/controller.class.php
+
+		-
+			message: '#^Parameter \#2 \$value of function setcookie expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: flavor/classes/cookie.class.php
+
+		-
+			message: '#^Call to static method getInstance\(\) on an unknown class pgsql_db\.$#'
+			identifier: class.notFound
+			count: 1
+			path: flavor/classes/dbFactory.class.php
+
+		-
+			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: flavor/classes/debug.class.php
+
+		-
+			message: '#^Comparison operation "\>\=" between 0 and 0 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^Method gettext\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^Method gettext\:\:ngettext\(\) has invalid return type translated\.$#'
+			identifier: class.notFound
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^Method gettext\:\:ngettext\(\) should return translated but returns string\.$#'
+			identifier: return.type
+			count: 2
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(boolean enable_cache Enable or disable caching of strings \(default on\)\)\: Unexpected token "enable_cache", expected variable at offset 101 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int count How many elements should be read\)\: Unexpected token "count", expected variable at offset 77 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int end \(internally used in recursive function\)\)\: Unexpected token "end", expected variable at offset 171 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int num Offset number of original string\)\: Unexpected token "num", expected variable at offset 100 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int num Offset number of original string\)\: Unexpected token "num", expected variable at offset 103 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(int start \(internally used in recursive function\)\)\: Unexpected token "start", expected variable at offset 108 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(n count\)\: Unexpected token "count", expected variable at offset 88 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(object Reader the StreamReader object\)\: Unexpected token "Reader", expected variable at offset 49 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(string number\)\: Unexpected token "number", expected variable at offset 138 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(string plural\)\: Unexpected token "plural", expected variable at offset 111 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(string single\)\: Unexpected token "single", expected variable at offset 84 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(string string to be translated\)\: Unexpected token "string", expected variable at offset 78 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(string string\)\: Unexpected token "string", expected variable at offset 84 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: flavor/classes/gettext.class.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<0, max\>\|numeric\-string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: flavor/classes/mysqli_db.class.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: flavor/classes/mysqli_db.class.php
+
+		-
+			message: '#^Method registry\:\:__set\(\) with return type void returns true but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: flavor/classes/registry.class.php
+
+		-
+			message: '#^Undefined variable\: \$key$#'
+			identifier: variable.undefined
+			count: 1
+			path: flavor/classes/registry.class.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: flavor/classes/restful.class.php
+
+		-
+			message: '#^Property router\:\:\$originalUri is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Undefined variable\: \$route$#'
+			identifier: variable.undefined
+			count: 3
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Variable \$action might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Variable \$controller might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Variable \$out in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Variable \$route in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 3
+			path: flavor/classes/router.class.php
+
+		-
+			message: '#^Access to an undefined property CachedFileReader\:\:\$error\.$#'
+			identifier: property.notFound
+			count: 2
+			path: flavor/classes/streams.class.php
+
+		-
+			message: '#^Access to an undefined property streams\:\:\$error\.$#'
+			identifier: property.notFound
+			count: 2
+			path: flavor/classes/streams.class.php
+
+		-
+			message: '#^Method CachedFileReader\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
+			identifier: return.void
+			count: 2
+			path: flavor/classes/streams.class.php
+
+		-
+			message: '#^Method streams\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
+			identifier: return.void
+			count: 2
+			path: flavor/classes/streams.class.php
+
+		-
+			message: '#^Method themes\:\:__set\(\) with return type void returns true but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: flavor/classes/themes.class.php
+
+		-
+			message: '#^Method views\:\:__set\(\) with return type void returns true but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: flavor/classes/views.class.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: flavor/classes/views.class.php
+
+		-
+			message: '#^Variable \$fixedtext_array might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: flavor/classes/views.class.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$html_attributes\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: flavor/helpers/html.helper.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$url\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: flavor/helpers/html.helper.php
+
+		-
+			message: '#^Variable \$counter might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: flavor/helpers/pagination.helper.php
+
+		-
+			message: '#^Property security\:\:\$badAtributes is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: flavor/helpers/security.helper.php
+
+		-
+			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /&\#\(\\d\+\);/me$#'
+			identifier: regexp.pattern
+			count: 1
+			path: flavor/helpers/security.helper.php
+
+		-
+			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /&\#x\(\[a\-f0\-9\]\+\);/mei$#'
+			identifier: regexp.pattern
+			count: 1
+			path: flavor/helpers/security.helper.php
+
+		-
+			message: '#^Regex pattern is invalid\: The /e modifier is no longer supported, use preg_replace_callback instead in pattern\: /\<\(\.\*\?\)\>/ie$#'
+			identifier: regexp.pattern
+			count: 1
+			path: flavor/helpers/security.helper.php
+
+		-
+			message: '#^Static method security\:\:removeBadAtributes\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: flavor/helpers/security.helper.php

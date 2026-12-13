@@ -139,20 +139,20 @@ class cacheFile implements ArrayAccess {
 		return $this->get($key);
 	}
 	
-	public function offsetExists($offset) {
-		//NO implementation yet
+	public function offsetExists(mixed $offset): bool {
+		return $this->get($offset) !== false;
 	}	
 
-	public function offsetSet($offset, $value) {
-		return $this->set($offset, $value);
+	public function offsetSet(mixed $offset, mixed $value): void {
+		$this->set($offset, $value);
 	}
 	
-	public function offsetGet($offset) {
+	public function offsetGet(mixed $offset): mixed {
 		return $this->get($offset);
 	}
 
-	public function offsetUnset($offset) {
-		return $this->delete($offset);
+	public function offsetUnset(mixed $offset): void {
+		$this->delete($offset);
 	}
 
 
