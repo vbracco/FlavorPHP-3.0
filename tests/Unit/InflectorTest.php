@@ -19,6 +19,12 @@ final class InflectorTest extends TestCase
         yield 'person' => ['person', 'people'];
         yield 'uncountable' => ['news', 'news'];
         yield 'model name with underscore' => ['blog_post', 'blog_posts'];
+        yield 'irregular word only as a whole word' => ['box', 'boxes'];
+        yield 'irregular at the end of a name' => ['inbox', 'inboxes'];
+        yield 'irregular after an underscore' => ['sales_person', 'sales_people'];
+        yield 'uncountable only as a whole word' => ['price', 'prices'];
+        yield 'uncountable pattern' => ['swordfish', 'swordfish'];
+        yield 'compound irregular' => ['woman', 'women'];
     }
 
     #[DataProvider('words')]

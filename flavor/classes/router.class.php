@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -48,7 +48,9 @@ class router{
 	}
 	
 	private function getController(){
-		$this->route = (empty($_GET['url']))?'': $_GET['url'];
+		$this->route = (empty($_GET['url']) || !is_string($_GET['url']))?'': $_GET['url'];
+		$controller = "index";
+		$action = "index";
 		
 		if(empty($this->route))
 			$this->route = "index";
@@ -230,9 +232,9 @@ class router{
 	 */
 	public function add($GET,$target){
 		if(is_array($target)){
-			$controller = isset($route['controller'])?$route['controller']:'index';
-			$action = isset($route['action'])?$route['action']:'index';
-			$params = isset($route['params'])?$route['params']:null;
+			$controller = isset($target['controller'])?$target['controller']:'index';
+			$action = isset($target['action'])?$target['action']:'index';
+			$params = isset($target['params'])?$target['params']:null;
 			$target = "$controller/$action/$params";
 		}
 		$this->routes[$target] = $GET;

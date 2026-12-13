@@ -36,20 +36,20 @@
  */
 class gettext {
   //public:
-   var $error = 0; // public variable that holds error code (0 if no error)
+   public $error = 0; // public variable that holds error code (0 if no error)
    
    //private:
-  var $BYTEORDER = 0;        // 0: low endian, 1: big endian
-  var $STREAM = NULL;
-  var $short_circuit = false;
-  var $enable_cache = false;
-  var $originals = NULL;      // offset of original table
-  var $translations = NULL;    // offset of translation table
-  var $pluralheader = NULL;    // cache header field for plural forms
-  var $total = 0;          // total string count
-  var $table_originals = NULL;  // table for original strings (offsets)
-  var $table_translations = NULL;  // table for translated strings (offsets)
-  var $cache_translations = NULL;  // original -> translation mapping
+  public $BYTEORDER = 0;        // 0: low endian, 1: big endian
+  public $STREAM = NULL;
+  public $short_circuit = false;
+  public $enable_cache = false;
+  public $originals = NULL;      // offset of original table
+  public $translations = NULL;    // offset of translation table
+  public $pluralheader = NULL;    // cache header field for plural forms
+  public $total = 0;          // total string count
+  public $table_originals = NULL;  // table for original strings (offsets)
+  public $table_translations = NULL;  // table for translated strings (offsets)
+  public $cache_translations = NULL;  // original -> translation mapping
 
 
   /* Methods */
@@ -117,7 +117,7 @@ class gettext {
       $this->BYTEORDER = 1;
     } else {
       $this->error = 1; // not MO file
-      return false;
+      return;
     }
     
     // FIXME: Do we care about revision? We should.

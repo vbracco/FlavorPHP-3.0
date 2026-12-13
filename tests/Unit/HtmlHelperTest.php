@@ -73,4 +73,25 @@ final class HtmlHelperTest extends TestCase
         self::assertStringEndsWith($field, $this->html->formFiles('posts/upload'));
         self::assertStringNotContainsString('_csrf_token', $this->html->form('search', 'GET'));
     }
+
+    public function testTagBuildsAnEmptyElement(): void
+    {
+        self::assertSame('<div class="clear"></div>', $this->html->tag('div', 'class="clear"'));
+        self::assertSame('<span></span>', $this->html->tag('span'));
+    }
+
+    public function testValidateErrorShowsTheMessageOnce(): void
+    {
+        $registry = \registry::getInstance();
+        $errors = [['title' => ['message' => 'Required']], ['body' => ['message' => 'Too short']]];
+        if (isset($registry['validateErrors'])) {
+            $registry->modify('validateErrors', $errors);
+        } else {
+            $registry->validateErrors = $errors;
+        }
+
+        self::assertSame('<div class="error">Required</div>', $this->html->validateError('title'));
+        self::assertSame('', $this->html->validateError('title'));
+        self::assertSame([['body' => ['message' => 'Too short']]], $registry->validateErrors);
+    }
 }

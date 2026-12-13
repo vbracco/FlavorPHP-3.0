@@ -77,15 +77,17 @@ class inflector {
 
         $lowercased_word = strtolower($word);
 
+        // Uncountable and irregular words are matched as the whole word, or the last part of a
+        // model name with underscores (blog_news), never as the end of a longer word (price, box).
         foreach ($uncountable as $_uncountable){
-            if(substr($lowercased_word,(-1*strlen($_uncountable))) == $_uncountable){
+            if (preg_match('/(?:^|_)(?:'.$_uncountable.')$/i', $lowercased_word)) {
                 return $word;
             }
         }
 
-        foreach ($irregular as $_plural=> $_singular){
-            if (preg_match('/('.$_plural.')$/i', $word, $arr)) {
-                return preg_replace('/('.$_plural.')$/i', substr($arr[0],0,1).substr($_singular,1), $word);
+        foreach ($irregular as $_singular => $_plural){
+            if (preg_match('/(^|_)('.$_singular.')$/i', $word, $arr)) {
+                return substr($word, 0, -strlen($arr[2])).substr($arr[2],0,1).substr($_plural,1);
             }
         }
 

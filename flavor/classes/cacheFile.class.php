@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -23,7 +23,7 @@ class cacheFile implements ArrayAccess {
 	 * @param integer $expiration optional, sino se usa el valor por defecto definido en {@link Cache}
 	 * @return mixed
 	 **/
-	public function get($key, $expiration = false){
+	public function get($key, $expiration = null){
 		if (! $expiration) {
 			$expiration = Cache::CACHE_TIME;
 		}
@@ -132,7 +132,7 @@ class cacheFile implements ArrayAccess {
 
 	
 	public function __set($key, $value){
-		return $this->set($key, $value);
+		$this->set($key, $value);
 	}
 	
 	public function __get($key){

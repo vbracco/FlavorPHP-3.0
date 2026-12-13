@@ -206,4 +206,12 @@ final class ActiveRecordTest extends DatabaseTestCase
     {
         self::assertSame('`a``b`', \registry::getInstance()->db->quoteIdentifier('a`b'));
     }
+
+    public function testValidatesCanRunMoreThanOnce(): void
+    {
+        $post = new \validatedPost();
+
+        self::assertFalse($post->validates(['title' => '']));
+        self::assertTrue($post->validates(['title' => 'Hola']));
+    }
 }

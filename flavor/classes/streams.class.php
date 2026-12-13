@@ -47,8 +47,9 @@ class StreamReader {
 }
 
 class StringReader {
-  var $_pos;
-  var $_str;
+  public $error = null; // set when the file cannot be read (2: missing, 3: unreadable)
+  public $_pos;
+  public $_str;
 
   function __construct($str='') {
     $this->_str = $str;
@@ -83,9 +84,10 @@ class StringReader {
 
 
 class streams {
-  var $_pos;
-  var $_fd;
-  var $_length;
+  public $error = null; // set when the file cannot be read (2: missing, 3: unreadable)
+  public $_pos;
+  public $_fd;
+  public $_length;
 
   function __construct($filename) {
     if (file_exists($filename)) {
@@ -95,11 +97,11 @@ class streams {
       $this->_fd = fopen($filename,'rb');
       if (!$this->_fd) {
 	$this->error = 3; // Cannot read file, probably permissions
-	return false;
+	return;
       }
     } else {
       $this->error = 2; // File doesn't exist
-      return false;
+      return;
     }
   }
 
@@ -152,14 +154,14 @@ class CachedFileReader extends StringReader {
 
       if (!$fd) {
 	$this->error = 3; // Cannot read file, probably permissions
-	return false;
+	return;
       }
       $this->_str = fread($fd, $length);
       fclose($fd);
 
     } else {
       $this->error = 2; // File doesn't exist
-      return false;
+      return;
     }
   }
 }

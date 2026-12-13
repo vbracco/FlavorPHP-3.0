@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -26,7 +26,7 @@ class html extends singleton {
 	}
 
 	public static function getInstance($class = null) {
-		return parent::getInstance(get_class());
+		return parent::getInstance(static::class);
 	}
 
 	public function includeCanonical($url = "") {
@@ -92,16 +92,17 @@ class html extends singleton {
 
 	/* Esta función es para ser utilizada por validateError($field){...} */
 	private function unsetError($field){
-		if(is_array($this->registry->validateErrors)){
-			foreach($this->registry->validateErrors as $k => $v){
-				if(is_array($v)){
-					foreach($v as $kk => $vv){
-						if($kk == $field){
-							$this->registry->offsetUnset("validateErrors[$k][$kk]");
-						}
+		$errors = $this->registry->validateErrors;
+		if(is_array($errors)){
+			foreach($errors as $k => $v){
+				if(is_array($v) && array_key_exists($field, $v)){
+					unset($errors[$k][$field]);
+					if(!$errors[$k]){
+						unset($errors[$k]);
 					}
 				}
 			}
+			$this->registry->modify("validateErrors", array_values($errors));
 		}
 		return false;
 	}
@@ -231,7 +232,7 @@ class html extends singleton {
 		return $html;
 	}	
 
-	public function imageLink($text, $url="#", $html_attributes="", $name, $alt=""){
+	public function imageLink($text, $url="#", $html_attributes="", $name="", $alt=""){
 		if (!is_file($url)) {
 			$url = (substr($url,-1,1)!="/")?$url."/":$url;
 		}
@@ -244,7 +245,7 @@ class html extends singleton {
 		return $html;
 	}
 
-	public function imageLinkConfirm($text, $url="", $name, $alt=""){
+	public function imageLinkConfirm($text, $url="", $name="", $alt=""){
 		$html = $this->imageLink($text,$url,"onclick=\"return confirm('\u00BFConfirma eliminar?');\"",$name,$alt);
 		return $html;
 	}
@@ -323,10 +324,15 @@ class html extends singleton {
 		return $html;
 	}
 	
+	/**
+	 * An empty element: tag('div', 'class="clear"') returns <div class="clear"></div>.
+	 */
 	public function tag($name, $html_attributes="") {
-		$html = "<".$name."' ";
-		$html .= $html_attributes;
-		$html .= " /".$name.">";
+		if (!preg_match('/^[a-zA-Z][a-zA-Z0-9-]*$/', (string) $name)) {
+			throw new InvalidArgumentException("Invalid tag name '".$name."'");
+		}
+		$attributes = trim((string) $html_attributes);
+		return "<".$name.($attributes !== "" ? " ".$attributes : "")."></".$name.">";
 	}
 }
 ?>

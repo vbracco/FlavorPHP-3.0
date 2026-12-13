@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -15,20 +15,15 @@ class registry extends singleton implements ArrayAccess {
 	public function __construct() { }
 	
 	public static function getInstance($class = null) {
-		return parent::getInstance(get_class());
+		return parent::getInstance(static::class);
 	}
 	
 	public function __set($key, $value){
 		if (isset($this->vars[$key]) == true) {
-                        if ($key == "datos") {
-                            unset($this->vars[$key]);
-                        } else {
-                            throw new Exception("Unable to set var '".$key."'. Already set aaaa.");
-                        }
+			throw new Exception("Unable to set var '".$key."'. Already set. Use modify() to change it.");
 		}
 
 		$this->vars[$key] = $value;
-		return true;
 	}
 	
 	public function modify($key, $value){
@@ -48,7 +43,7 @@ class registry extends singleton implements ArrayAccess {
 	}
 
 	public function remove($var) {
-		unset($this->vars[$key]);
+		unset($this->vars[$var]);
 	}
 
 	public function offsetExists(mixed $offset): bool {
