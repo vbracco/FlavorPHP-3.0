@@ -12,7 +12,12 @@
         "phpstan/phpstan": "^2.1"
     },
     "autoload-dev": {
-        "classmap": ["flavor/", "app/appcontroller.php", "app/appviews.php"],
+        "classmap": [
+            "flavor/",
+            "app/appcontroller.php",
+            "app/appviews.php",
+            "tests/Fixtures/"
+        ],
         "psr-4": {
             "Flavor\\Tests\\": "tests/"
         }

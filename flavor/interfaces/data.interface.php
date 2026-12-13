@@ -11,6 +11,8 @@
 interface data {	
 	public static function getInstance();	
 	public function query($sql);
+	public function execute($sql, array $params = array());
+	public function quoteIdentifier($name);
 	public function buildArray($query, $assoc_ary = false);
 	public function fetchRow();
 	public function rowSeek($rowNum);
