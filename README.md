@@ -133,7 +133,23 @@ Print every value that is not trusted HTML through `e()`, which escapes it for H
 
 In views, `$this->escape($value)` does the same. The HTML helpers (`textInput`, `hiddenField`, `textArea`, `select`, `radioButton`, `image`, `form`, `linkTo`...) escape the names, values and URLs you pass. The link text of `linkTo()` and every `$html_attributes` argument are HTML, so escape any value you put in them.
 
-Theme templates escape `{name}`, `{array.key}` and `{$name}` by default. Add `|raw` to print trusted HTML as it is: `{content|raw}`, `{post.body|raw}`, `{$content|raw}`.
+## Templates
+
+Theme templates (`.htm`) escape `{name}`, `{array.key}` and `{$name}` by default. Add `|raw` to print trusted HTML as it is: `{content|raw}`, `{post.body|raw}`, `{$content|raw}`.
+
+A view, element or layout can also be a template: write `app/views/posts/show.htm` instead of `show.php`, and the values you set on `$this->view` are escaped unless you add `|raw`. Layouts usually print `{content_for_layout|raw}`.
+
+```
+<h1>{title}</h1>
+{if $comments}
+  {block $comments as $comment}<p>{$comment.author}: {$comment.text}</p>{/block}
+{else}
+  <p>{__("No comments yet")}</p>
+{/if}
+{helper::html->linkTo("Back", "posts")}
+```
+
+Templates are compiled once to PHP in `cache/templates/` (or `Cache_Dir/templates`) and compiled again only when the file changes, so no request parses a template or runs `eval()`. The compiled code reads the values at run time, so a value can never become code. `{name}` with no printable value of that name stays as text, which leaves CSS and JavaScript braces alone. The web server must be able to write to the cache folder.
 
 To show HTML written by users (comments, posts), clean it with `security::getInstance()->clean($html)`. It keeps a short list of formatting tags and safe links, and removes scripts, event handlers and `javascript:` URLs.
 
