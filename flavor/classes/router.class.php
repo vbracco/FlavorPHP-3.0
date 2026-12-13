@@ -34,7 +34,7 @@ class router{
 		$class = $controller."_controller";
 		$controller = new $class();
 
-		if(!is_callable(array($controller,$action))) {
+		if(!$this->isAction($controller, $action)) {
 			$this->notFound();
 		}
 
@@ -186,7 +186,36 @@ class router{
 		}		
 	}
 
+	/**
+	 * Whether a URL may run $action on $controller. Only public methods the application
+	 * declares in its own controllers are actions, plus index(). The framework's public
+	 * methods (render, redirect, renderTheme...), constructors, static methods and names
+	 * starting with "_" are not.
+	 *
+	 * @param object|string $controller
+	 */
+	public function isAction($controller, $action){
+		if(!is_string($action) || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $action)){
+			return false;
+		}
+		if(!method_exists($controller, $action)){
+			return false;
+		}
+		$method = new ReflectionMethod($controller, $action);
+		if(!$method->isPublic() || $method->isStatic() || $method->isAbstract() || $method->isConstructor() || $method->isDestructor()){
+			return false;
+		}
+		$declaringClass = strtolower($method->getDeclaringClass()->getName());
+		if(in_array($declaringClass, array('controller', 'appcontroller', 'restful'), true) && strtolower($action) !== 'index'){
+			return false;
+		}
+		return true;
+	}
+
 	private function controllerExists($controller){
+		if(!is_string($controller) || !preg_match('/^[A-Za-z0-9_]+$/', $controller)){
+			return false;
+		}
 		return file_exists(Absolute_Path.APPDIR.DIRSEP.'controllers'.DIRSEP."{$controller}_controller.php");
 	}
 	/*

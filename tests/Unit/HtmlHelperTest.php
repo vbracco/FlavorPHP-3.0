@@ -64,4 +64,13 @@ final class HtmlHelperTest extends TestCase
 
         self::assertStringNotContainsString('<script>', $output);
     }
+
+    public function testPostFormsCarryTheCsrfToken(): void
+    {
+        $field = '<input type="hidden" name="_csrf_token" value="' . \session::getInstance()->csrfToken() . '" />';
+
+        self::assertStringEndsWith($field, $this->html->form('posts/save'));
+        self::assertStringEndsWith($field, $this->html->formFiles('posts/upload'));
+        self::assertStringNotContainsString('_csrf_token', $this->html->form('search', 'GET'));
+    }
 }

@@ -21,6 +21,13 @@ abstract class controller {
 	protected $view;
 	protected $path;
 	protected $tfl= "";
+	protected $debug;
+	/**
+	 * Requests that can change data (POST, PUT, PATCH, DELETE) must carry this session's
+	 * CSRF token, in the _csrf_token field (html->form() adds it) or the X-CSRF-Token
+	 * header. Turn it off only in a controller whose requests never rely on the session cookie.
+	 */
+	protected $csrfProtection = true;
 	public $action;
 	public $params;
 	public $data;
@@ -38,12 +45,36 @@ abstract class controller {
 		$this->html = html::getInstance();		
 		$this->ajax = new ajax();
 		$this->pagination = pagination::getInstance();
-		if ($_SERVER["REQUEST_METHOD"] == "POST") {
+		if (($_SERVER["REQUEST_METHOD"] ?? "GET") == "POST") {
 			$this->data = $_POST;
+			unset($this->data[session::CSRF_KEY]);
 		} else {
 			$this->data = NULL;
 		}
 		$this->isAjax = $this->isAjax();
+
+		if ($this->csrfProtection && !$this->isValidCsrfRequest()) {
+			$this->rejectCsrf();
+		}
+	}
+
+	/**
+	 * Safe methods (GET, HEAD, OPTIONS) always pass; the others need the session's CSRF token.
+	 */
+	protected function isValidCsrfRequest() {
+		$method = strtoupper((string) ($_SERVER["REQUEST_METHOD"] ?? "GET"));
+		if (in_array($method, array("GET", "HEAD", "OPTIONS"), true)) {
+			return true;
+		}
+		$token = $_POST[session::CSRF_KEY] ?? $_SERVER["HTTP_X_CSRF_TOKEN"] ?? null;
+		return session::getInstance()->isValidCsrfToken($token);
+	}
+
+	protected function rejectCsrf() {
+		header('HTTP/1.1 403 Forbidden');
+		header('Content-Type: text/plain; charset=utf-8');
+		echo "403 Forbidden: invalid or missing CSRF token. Reload the page and try again.";
+		exit();
 	}
 
 	abstract public function index($id=NULL);

@@ -15,4 +15,6 @@ define('DB_User', '');
 define('DB_Password', '');
 define('DB_Port', false);
 define('Path', '');
+// Secret key for signed cookies ($this->cookie->setSigned()). Use at least 32 random characters.
+// define('Cookie_Secret', '');
 ?>
