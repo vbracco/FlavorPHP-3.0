@@ -112,7 +112,7 @@ class Pagination {
 			}
 		   
 			//next button
-			if ( $this->page < $counter - 1 ) {
+			if ( $this->page < $lastpage ) {
 				$pagination .= "<a href=\"".$target . $next."\">".$this->l10n->__("Siguiente")."</a>";
 			} else {
 				$pagination .= "<span class=\"disabled\">".$this->l10n->__("Siguiente")."</span>";

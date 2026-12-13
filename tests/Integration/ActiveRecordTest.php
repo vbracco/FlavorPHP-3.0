@@ -214,4 +214,29 @@ final class ActiveRecordTest extends DatabaseTestCase
         self::assertFalse($post->validates(['title' => '']));
         self::assertTrue($post->validates(['title' => 'Hola']));
     }
+
+    public function testUsesTheConfiguredDriver(): void
+    {
+        $expected = getenv('FLAVOR_DB_ENGINE') === 'pdo' ? \Flavor\Database\PdoDriver::class : \Flavor\Database\MysqliDriver::class;
+        $db = \Flavor\Support\Registry::getInstance()->db;
+
+        self::assertInstanceOf($expected, $db->driver());
+        $db->execute('SELECT ? AS a, ? AS b, ? AS c', [1, null, 'x']);
+        self::assertSame(['a' => '1', 'b' => null, 'c' => 'x'], $db->fetchRow());
+        self::assertNull($db->fetchRow());
+        self::assertSame(1, $db->numRows());
+        $db->rowSeek(0);
+        self::assertSame('1', $db->fetchRow()['a']);
+    }
+
+    public function testSqlErrorsAreExceptions(): void
+    {
+        try {
+            \Flavor\Support\Registry::getInstance()->db->query('SELECT * FROM missing_table');
+            self::fail('No exception');
+        } catch (\Exception $e) {
+            self::assertStringContainsString('SQL error 1146', $e->getMessage());
+            self::assertStringContainsString('SELECT * FROM missing_table', $e->getMessage());
+        }
+    }
 }
