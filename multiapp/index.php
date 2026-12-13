@@ -54,13 +54,7 @@ function flavor_autoload($className) {
 }
 
 //We register our flavor autoload
-if(function_exists('spl_autoload_register')) {
-	spl_autoload_register('flavor_autoload');
-} else {
-	function __autoload($className) {
-		flavor_autoload($className);
-	}
-}
+spl_autoload_register('flavor_autoload');
 
 // 'Globals' to be used throughout the application
 // usign the _Registry Pattern_

@@ -105,7 +105,7 @@ class mysqli_db extends singleton implements data {
 	
 	function nextId($table, $primary) {		
 		$this->query("select max(".$primary.") as nextId from ".$table);
-		$row = @mysql_fetch_row($this->query_result);
+		$row = @mysqli_fetch_assoc($this->query_result);
 		return $row["nextId"] + 1;
 	} 
 	
@@ -126,9 +126,6 @@ class mysqli_db extends singleton implements data {
 	}
 	
 	public function sql_escape($msg) {
-		if(get_magic_quotes_gpc()) {
-	          $msg = stripslashes($msg);
-	    }
 		return mysqli_real_escape_string($this->connectionId, $msg);
 	}
 	

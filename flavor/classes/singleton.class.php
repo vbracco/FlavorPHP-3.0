@@ -18,6 +18,6 @@ class singleton {
 		return self::$instances[$class];
 	}
 
-	private final function __clone() {}
+	private function __clone() {}
 }
 ?>
