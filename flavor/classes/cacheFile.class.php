@@ -9,18 +9,22 @@
 <?php
 /**
  * CacheFile Class
- * 
- * Clase que implementa un metodo de chacheo especifico, en este caso en archivos.
+ *
+ * Stores each entry in its own file under Cache::root(), named by the SHA-256 of its key.
+ * Entries are written to a temporary file and renamed, so readers never see half a file.
+ *
+ * Values are serialized, and read back without creating objects (allowed_classes false):
+ * cache arrays and scalars. An object comes back as __PHP_Incomplete_Class.
  *
  * @package Cache
  **/
 class cacheFile implements ArrayAccess {
 
 	/**
-	 * Retorna el elemento bajo la $key elegida
+	 * Retorna el elemento bajo la $key elegida, o false si no existe o caduco.
 	 *
 	 * @param string $key
-	 * @param integer $expiration optional, sino se usa el valor por defecto definido en {@link Cache}
+	 * @param integer|null $expiration segundos; sino se usa el valor por defecto definido en {@link Cache}
 	 * @return mixed
 	 **/
 	public function get($key, $expiration = null){
@@ -28,40 +32,43 @@ class cacheFile implements ArrayAccess {
 			$expiration = Cache::CACHE_TIME;
 		}
 		$file = $this->getCacheFile($key);
-		if ($this->isLocked($file)) $this->waitForLock($file);
-		if (file_exists($file) && is_readable($file)) {
-			if (($mtime = filemtime($file)) !== false && (time() - $mtime) < $expiration) {
-				if (($data = @file_get_contents($file)) !== false) {
-					return unserialize($data);
-				}
-			}
+		clearstatcache(true, $file);
+		if (!is_file($file) || !is_readable($file)) {
+			return false;
 		}
-		return false;
+		$mtime = filemtime($file);
+		if ($mtime === false || (time() - $mtime) >= $expiration) {
+			return false;
+		}
+		$data = @file_get_contents($file);
+		if ($data === false) {
+			return false;
+		}
+		return unserialize($data, array('allowed_classes' => false));
 	}
+
 	/**
 	 * Asigna el objeto a una posicion unica del cache
 	 *
 	 * @return void
-	 * @author /bin/bash: niutil: command not found
 	 **/
 	public function set($key, $value){
 		$cacheDir = $this->getCacheDir($key);
+		if (! is_dir($cacheDir) && ! @mkdir($cacheDir, 0700, true) && ! is_dir($cacheDir)) {
+			throw new Exception('The cache directory could not be created');
+		}
+
 		$file = $this->getCacheFile($key);
-		$data = serialize($value);
-		if ($this->isLocked($file)) {
-			$this->waitForLock($file);
-		}
-		if (! is_dir($cacheDir)) {
-			if (! @mkdir($cacheDir, 0755, true)) {
-				throw new Exception('The cache directory could not be created');
-			}
-		}
-		$this->createLock($file);
-		if (! @file_put_contents($file, $data)) {
-			$this->removeLock($file);
+		$temporary = $file.'.'.bin2hex(random_bytes(8)).'.tmp';
+		if (@file_put_contents($temporary, serialize($value), LOCK_EX) === false) {
+			@unlink($temporary);
 			throw new Exception('Could not store data in cache file');
 		}
-		$this->removeLock($file);
+		@chmod($temporary, 0600);
+		if (! @rename($temporary, $file)) {
+			@unlink($temporary);
+			throw new Exception('Could not store data in cache file');
+		}
 	}
 
 	/**
@@ -72,81 +79,39 @@ class cacheFile implements ArrayAccess {
 	 **/
 	public function delete($key){
 		$file = $this->getCacheFile($key);
-		if (! @unlink($file)) {
+		if (is_file($file) && ! @unlink($file)) {
 			throw new Exception("Cache file could not be deleted");
 		}
 	}
 
-	private function createLock($cacheFile){
-		$cacheDir = dirname($cacheFile);
-		if (! is_dir($cacheDir)) {
-			if (! @mkdir($cacheDir, 0755, true)) {
-				// make sure the failure isn't because of a concurency issue
-				if (! is_dir($cacheDir)) {
-					throw new Exception('The cache directory could not be created');
-				}
-			}
-		}
-		@touch($cacheFile . '.lock');
+	private function hash($key){
+		return hash('sha256', (string) $key);
 	}
 
-	private function removeLock($cacheFile){
-		@unlink($cacheFile . '.lock');
-	}
-	
-	/**
-	 * Determina si un archivo de cache esta bloqueado para su escritura
-	 *
-	 * @return boolean
-	 **/
-	function isLocked($cacheFile){
-		return file_exists($cacheFile . '.lock');
+	private function getCacheDir($key){
+		return Cache::root().DIRECTORY_SEPARATOR.substr($this->hash($key), 0, 2);
 	}
 
-	/**
-	 * Genera un tiempo de espera para asegurarse de que el archivo se haya escrito completamente
-	 *
-	 * @return void
-	 **/
-	private function waitForLock($cacheFile){
-		$tries = 0;
-		// wainting to the file to be fully written
-		while ($tries <= 20 && $this->isLocked($cacheFile)){
-			clearstatcache();
-			usleep(200);
-			$tries ++;
-		};
-		if ($this->isLocked($cacheFile)) {
-			$this->removeLock($cacheFile);
-		}
-		// its safe now
+	private function getCacheFile($key){
+		return $this->getCacheDir($key).DIRECTORY_SEPARATOR.$this->hash($key);
 	}
 
-	private function getCacheDir($hash){
-		return Cache::CACHE_ROOT . '/' . substr($hash, 0, 3);
-	}
-
-	private function getCacheFile($hash){
-		return $this->getCacheDir($hash) . '/' . $hash;
-	}
-
-	
 	public function __set($key, $value){
 		$this->set($key, $value);
 	}
-	
+
 	public function __get($key){
 		return $this->get($key);
 	}
-	
+
 	public function offsetExists(mixed $offset): bool {
 		return $this->get($offset) !== false;
-	}	
+	}
 
 	public function offsetSet(mixed $offset, mixed $value): void {
 		$this->set($offset, $value);
 	}
-	
+
 	public function offsetGet(mixed $offset): mixed {
 		return $this->get($offset);
 	}
@@ -154,6 +119,4 @@ class cacheFile implements ArrayAccess {
 	public function offsetUnset(mixed $offset): void {
 		$this->delete($offset);
 	}
-
-
 }

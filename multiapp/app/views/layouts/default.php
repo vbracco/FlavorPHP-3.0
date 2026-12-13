@@ -21,7 +21,7 @@
 	<body>
         <?php echo $content_for_layout ?>
         <!-- ================================================== -->
-        <?php echo $this->html->includeJs("jquery-1.11.3.min"); ?>
+        <?php echo $this->html->includeJs("jquery-3.7.1.min"); ?>
 		<!-- ============================================= -->
 	</body>
 </html>

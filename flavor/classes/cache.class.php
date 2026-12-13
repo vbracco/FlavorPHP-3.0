@@ -51,11 +51,14 @@ abstract class Cache extends singleton {
 	const CACHE_TIME = 1800;
 	
 	/**
-	 * Directorio donde se guardara el cache, de ser necesario.
+	 * Directorio donde se guarda el cache: Cache_Dir en config.php, o la carpeta cache/
+	 * del proyecto. Antes era /tmp/flavor, compartido con otros usuarios del servidor.
 	 *
-	 * @var string
+	 * @return string
 	 **/
-	const CACHE_ROOT = '/tmp/flavor';
+	public static function root() {
+		return defined('Cache_Dir') ? rtrim((string) constant('Cache_Dir'), '/\\') : Absolute_Path.'cache';
+	}
 
 	/**
 	 * Retorna una instancia de la clase elegida para cache.

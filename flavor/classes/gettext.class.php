@@ -272,16 +272,18 @@ class gettext {
   function get_plural_forms() {
     // lets assume message number 0 is header  
     // this is true, right?
-    $this->load_tables();
-    
     // cache header field for plural forms
     if (! is_string($this->pluralheader)) {
+      $this->load_tables();
       if ($this->enable_cache) {
         $header = $this->cache_translations[""];
       } else {
         $header = $this->get_translation_string(0);
       }
-      if (preg_match("/plural-forms: ([^\n]*)\n/i", $header, $regs))
+      // Only accept the arithmetic that Plural-Forms headers use: n, numbers, operators
+      // and parentheses. select_string() evaluates it with pluralExpression, never eval().
+      if (preg_match("/plural-forms: ([^\n]*)\n/i", $header, $regs)
+          && preg_match('/^\s*nplurals\s*=\s*\d+\s*;\s*plural\s*=\s*[n0-9\s?:|&=!<>%()+\-*\/]+;?\s*$/', $regs[1]))
         $expr = $regs[1];
       else
         $expr = "nplurals=2; plural=n == 1 ? 0 : 1;";
@@ -299,15 +301,20 @@ class gettext {
    */
   function select_string($n) {
     $string = $this->get_plural_forms();
-    $string = str_replace('nplurals',"\$total",$string);
-    $string = str_replace("n",$n,$string);
-    $string = str_replace('plural',"\$plural",$string);
-    
-    $total = 0;
-    $plural = 0;
 
-    eval("$string");
+    // Evaluated by a small parser instead of eval(): only n, integers and C operators.
+    if (!preg_match('/nplurals\s*=\s*(\d+)\s*;\s*plural\s*=\s*([^;]+);?/', $string, $parts)) {
+      return ((int) $n == 1) ? 0 : 1;
+    }
+    $total = (int) $parts[1];
+    try {
+      $plural = (int) (new pluralExpression($parts[2]))->evaluate((int) $n);
+    } catch (InvalidArgumentException $e) {
+      $plural = ((int) $n == 1) ? 0 : 1;
+    }
+
     if ($plural >= $total) $plural = $total - 1;
+    if ($plural < 0) $plural = 0;
     return $plural;
   }
 

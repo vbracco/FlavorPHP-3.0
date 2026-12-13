@@ -98,7 +98,7 @@ class mysqli_db extends singleton implements data {
 			$error = mysqli_stmt_error($statement);
 			$errno = mysqli_stmt_errno($statement);
 			mysqli_stmt_close($statement);
-			throw new Exception('<u>SQL ERROR</u> <br /><br />' . $error . '<br /><br /><u>SQL ERROR NUMBER</u> <br /><br />' . $errno . '<br /><br /><u>SQL</u><br /><br />' . $sql . '<br />');
+			throw new Exception('SQL error ' . $errno . ': ' . $error . "\nSQL: " . $sql);
 		}
 
 		$this->affected_rows = mysqli_stmt_affected_rows($statement);
@@ -227,7 +227,8 @@ class mysqli_db extends singleton implements data {
 			$error = mysqli_connect_error();
 			$errno = mysqli_connect_errno();
 		}
-		return '<u>SQL ERROR</u> <br /><br />' . $error . '<br /><br /><u>SQL ERROR NUMBER</u> <br /><br />' . $errno . (($sql != '') ? '<br /><br /><u>SQL</u><br /><br />' . $sql : '') . '<br />';
+		// Plain text: errorHandler escapes it, and shows it only in debug mode.
+		return 'SQL error ' . $errno . ': ' . $error . (($sql != '') ? "\nSQL: " . $sql : '');
 	}
 	
 	public function close() {

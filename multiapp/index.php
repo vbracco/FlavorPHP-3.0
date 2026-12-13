@@ -48,15 +48,16 @@ function flavor_autoload($className) {
 			break;
 		}
 	}
-	if(!$success) {
-		die("Could not include class file '".$className."' ");
-	}
+	// When no file matches, PHP reports the missing class (handled by errorHandler).
 }
 
 //We register our flavor autoload
 spl_autoload_register('flavor_autoload');
 
 require_once Absolute_Path.'../flavor'.DIRSEP.'functions.php';
+
+errorHandler::register();
+send_security_headers();
 
 // 'Globals' to be used throughout the application
 // usign the _Registry Pattern_
@@ -101,8 +102,8 @@ try {
 	$registry->validateErrors = array();
 
 	$router->dispatch(); // Here starts the party
-} catch(Exception $e) {
-	echo $e->getMessage();
-	exit();
+} catch(Throwable $e) {
+	errorHandler::handle($e);
+	exit(1);
 }
 ?>

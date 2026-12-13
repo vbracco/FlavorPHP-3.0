@@ -19,6 +19,13 @@ class sample_api_controller extends restful
     {
     }
 
+    /** @param array<int, string> $origins */
+    public function corsFor(string $origin, array $origins): array
+    {
+        $this->corsOrigins = $origins;
+        return $this->corsHeaders($origin);
+    }
+
     public function csrfCheck(): bool
     {
         return $this->isValidCsrfRequest();
