@@ -12,16 +12,24 @@ class dbFactory {
 
 	private $strategy = NULL;
 	
-	public function __construct($strategy) {
-		$dbm = array('mysql','mysqli','pgsql');
+	const DEFAULT_ENGINE = 'mysqli';
+
+	public function __construct($strategy = self::DEFAULT_ENGINE) {
+		$strategy = strtolower(trim((string) $strategy));
+		if ($strategy === '') {
+			$strategy = self::DEFAULT_ENGINE;
+		}
+		// The legacy ext/mysql driver was removed in PHP 7.0.
+		// Configs that still say 'mysql' are served by the mysqli driver.
+		if ($strategy === 'mysql') {
+			$strategy = 'mysqli';
+		}
+		$dbm = array('mysqli','pgsql');
 		if (!in_array($strategy,$dbm)) {
 			throw new Exception('Invalid parameter for Data Base Strategy');
 		}
 		try {
 			switch ($strategy) {
-				case 'mysql' :
-					$this->strategy = mysql_db::getInstance();
-					break;
 				case 'mysqli' :
 					$this->strategy = mysqli_db::getInstance();
 					break;

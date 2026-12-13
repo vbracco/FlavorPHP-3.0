@@ -68,10 +68,10 @@ try {
 	$registry->path = $path;
 
 	if(!defined('requiresBD')){
-		$db = new dbFactory(strtolower(DB_Engine));
+		$db = new dbFactory(defined('DB_Engine') ? DB_Engine : 'mysqli');
 	} else {
 		if(requiresBD){
-			$db = new dbFactory(strtolower(DB_Engine));
+			$db = new dbFactory(defined('DB_Engine') ? DB_Engine : 'mysqli');
 		} else {
 			$db = null;
 		}

@@ -8,7 +8,7 @@
 ?>
 <?php
 define('requiresBD', false);
-define('DB_Engine', 'mysqli');
+define('DB_Engine', 'mysqli'); // Supported: 'mysqli'. The old 'mysql' driver was removed ('mysql' is mapped to 'mysqli').
 define('DB_Server', 'localhost');
 define('DB_name', '');
 define('DB_User', '');
