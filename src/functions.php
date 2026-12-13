@@ -17,6 +17,7 @@ if (!function_exists('e')) {
 	}
 }
 
+// @deprecated 4.0 The SecurityHeaders middleware adds these headers to every response.
 if (!function_exists('send_security_headers')) {
 	/**
 	 * Headers every page gets from index.php: no MIME sniffing, no framing by other

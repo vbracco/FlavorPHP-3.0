@@ -24,13 +24,7 @@ class ErrorHandler {
 	}
 
 	public static function handle(Throwable $exception) {
-		error_log(sprintf(
-			'FlavorPHP: %s: %s in %s:%d',
-			get_class($exception),
-			$exception->getMessage(),
-			$exception->getFile(),
-			$exception->getLine()
-		));
+		self::log($exception);
 
 		while (ob_get_level() > 0) {
 			ob_end_clean();
@@ -40,6 +34,16 @@ class ErrorHandler {
 			header('Content-Type: text/html; charset=utf-8');
 		}
 		echo self::render($exception);
+	}
+
+	public static function log(Throwable $exception) {
+		error_log(sprintf(
+			'FlavorPHP: %s: %s in %s:%d',
+			get_class($exception),
+			$exception->getMessage(),
+			$exception->getFile(),
+			$exception->getLine()
+		));
 	}
 
 	public static function render(Throwable $exception) {

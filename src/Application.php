@@ -8,6 +8,12 @@ use Flavor\Helper\Ajax;
 use Flavor\Helper\Html;
 use Flavor\Helper\Pagination;
 use Flavor\Http\Cookie;
+use Flavor\Http\Middleware\ErrorResponses;
+use Flavor\Http\Middleware\MiddlewareInterface;
+use Flavor\Http\Middleware\Pipeline;
+use Flavor\Http\Middleware\SecurityHeaders;
+use Flavor\Http\Request;
+use Flavor\Http\Response;
 use Flavor\Http\Session;
 use Flavor\I18n\L10n;
 use Flavor\Routing\Router;
@@ -40,15 +46,43 @@ class Application {
 
 	public function run(): void {
 		ErrorHandler::register();
-		send_security_headers();
 
 		try {
-			ob_start();
-			$this->container()->get(Router::class)->dispatch();
+			$container = $this->container();
+			$request = Request::fromGlobals((string) $container->get('path'));
+			$response = $this->handle($request);
 		} catch (Throwable $e) {
 			ErrorHandler::handle($e);
 			exit(1);
 		}
+		$response->send();
+	}
+
+	/**
+	 * Answers $request through the middleware and the router. Useful in tests:
+	 * $app->handle(new Request('GET', 'posts'))->getStatusCode().
+	 */
+	public function handle(Request $request): Response {
+		$container = $this->container();
+		$middleware = array();
+		foreach ($this->middleware() as $entry) {
+			$middleware[] = is_string($entry) ? $container->get($entry) : $entry;
+		}
+		return (new Pipeline($middleware, $container->get(Router::class)))->handle($request);
+	}
+
+	/**
+	 * The middleware every request goes through, outermost first: class names (built by
+	 * the container) or objects. Override it to add your own:
+	 *
+	 *     protected function middleware(): array {
+	 *         return array_merge(parent::middleware(), [AuthMiddleware::class]);
+	 *     }
+	 *
+	 * @return array<int, string|MiddlewareInterface>
+	 */
+	protected function middleware(): array {
+		return array(SecurityHeaders::class, ErrorResponses::class);
 	}
 
 	protected function services(Container $container): void {

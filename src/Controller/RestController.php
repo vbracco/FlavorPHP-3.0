@@ -4,6 +4,8 @@ namespace Flavor\Controller;
 
 use Exception;
 use Flavor\Container\Container;
+use Flavor\Http\Response;
+use Flavor\Http\ResponseException;
 
 abstract class RestController extends Controller {
 
@@ -27,18 +29,18 @@ abstract class RestController extends Controller {
 	 * logged in) must send the X-CSRF-Token header, like any other controller.
 	 */
 	protected function isValidCsrfRequest() {
-		if (!isset($_COOKIE[session_name()])) {
+		if (!isset($this->request->getCookieParams()[session_name()])) {
 			return true;
 		}
 		return parent::isValidCsrfRequest();
 	}
 
     public function index($id = NULL) {
-		$this->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        if ($this->method == 'POST' && array_key_exists('HTTP_X_HTTP_METHOD', $_SERVER)) {
-            if ($_SERVER['HTTP_X_HTTP_METHOD'] == 'DELETE') {
+		$this->method = $this->request->getMethod();
+        if ($this->method == 'POST' && $this->request->hasHeader('X-HTTP-Method')) {
+            if ($this->request->getHeaderLine('X-HTTP-Method') == 'DELETE') {
                 $this->method = 'DELETE';
-            } else if ($_SERVER['HTTP_X_HTTP_METHOD'] == 'PUT') {
+            } else if ($this->request->getHeaderLine('X-HTTP-Method') == 'PUT') {
                 $this->method = 'PUT';
             } else {
                 throw new Exception("Unexpected Header");
@@ -53,37 +55,33 @@ abstract class RestController extends Controller {
                 $this->post($this->data);
             	break;
             case 'PUT':                
-				$this->file = file_get_contents("php://input");
+				$this->file = $this->request->getBody();
                 $this->put($id);
             	break;
             case 'DELETE':
                 $this->delete($id);
             	break;
+			case 'OPTIONS':
+				// CORS preflight: the headers say which origins and methods are allowed.
+				$this->response('', 204, 'text/plain');
+				break;
 			default:
 				$this->response('Invalid HTTP Method', 405);
 				break;
         }
     }
 	
+	/**
+	 * Ends the action with $data: JSON by default, or as it is for another content type.
+	 */
 	protected function response($data, $status = 200, $contentType = "application/json") {
-        $this->sendCorsHeaders();
-        header("Content-Type: ".$contentType);
-        http_response_code((int) $status);
-        if ($contentType == "application/json")
-        {
-            echo json_encode($data);
-        } else {
-            echo $data;
-        }
-        die();
-    }
-	
-	
-	protected function sendCorsHeaders() {
-		$origin = isset($_SERVER['HTTP_ORIGIN']) ? (string) $_SERVER['HTTP_ORIGIN'] : '';
-		foreach ($this->corsHeaders($origin) as $header) {
-			header($header);
+		$body = $contentType == "application/json" ? json_encode($data) : (string) $data;
+		$response = new Response((string) $body, (int) $status, array("Content-Type" => $contentType));
+		foreach ($this->corsHeaders($this->request->getHeaderLine('Origin')) as $header) {
+			list($name, $value) = explode(': ', $header, 2);
+			$response = $response->withHeader($name, $value);
 		}
+		throw new ResponseException($response);
 	}
 
 	/**

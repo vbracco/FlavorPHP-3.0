@@ -121,18 +121,6 @@ parameters:
 			path: src/Helper/Pagination.php
 
 		-
-			message: '#^Property Flavor\\Routing\\Router\:\:\$originalUri is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: src/Routing/Router.php
-
-		-
-			message: '#^Variable \$out in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 1
-			path: src/Routing/Router.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
