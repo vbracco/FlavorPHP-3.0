@@ -8,6 +8,10 @@ use Flavor\Helper\Ajax;
 use Flavor\Helper\Html;
 use Flavor\Helper\Pagination;
 use Flavor\Http\Cookie;
+use Flavor\Http\HttpException;
+use Flavor\Http\Request;
+use Flavor\Http\Response;
+use Flavor\Http\ResponseException;
 use Flavor\Http\Session;
 use Flavor\I18n\L10n;
 use Flavor\Support\Registry;
@@ -37,6 +41,8 @@ abstract class Controller {
 	public $params;
 	public $data;
 	public $isAjax;
+	/** @var Request */
+	public $request;
 
 	/**
 	 * The router builds controllers through the container, which passes itself here.
@@ -56,8 +62,10 @@ abstract class Controller {
 		$this->html = $container->get(Html::class);
 		$this->ajax = $container->get(Ajax::class);
 		$this->pagination = $container->get(Pagination::class);
-		if (($_SERVER["REQUEST_METHOD"] ?? "GET") == "POST") {
-			$this->data = $_POST;
+		// The router stores the request it is handling; without one (a test, a script), PHP's own.
+		$this->request = $container->has('request') ? $container->get('request') : Request::fromGlobals((string) $this->path);
+		if ($this->request->getMethod() == "POST") {
+			$this->data = (array) $this->request->getParsedBody();
 			unset($this->data[Session::CSRF_KEY]);
 		} else {
 			$this->data = NULL;
@@ -73,19 +81,16 @@ abstract class Controller {
 	 * Safe methods (GET, HEAD, OPTIONS) always pass; the others need the session's CSRF token.
 	 */
 	protected function isValidCsrfRequest() {
-		$method = strtoupper((string) ($_SERVER["REQUEST_METHOD"] ?? "GET"));
-		if (in_array($method, array("GET", "HEAD", "OPTIONS"), true)) {
+		if ($this->request->isSafe()) {
 			return true;
 		}
-		$token = $_POST[Session::CSRF_KEY] ?? $_SERVER["HTTP_X_CSRF_TOKEN"] ?? null;
+		$body = $this->request->getParsedBody();
+		$token = $body[Session::CSRF_KEY] ?? ($this->request->hasHeader("X-CSRF-Token") ? $this->request->getHeaderLine("X-CSRF-Token") : null);
 		return $this->session->isValidCsrfToken($token);
 	}
 
 	protected function rejectCsrf() {
-		header('HTTP/1.1 403 Forbidden');
-		header('Content-Type: text/plain; charset=utf-8');
-		echo "403 Forbidden: invalid or missing CSRF token. Reload the page and try again.";
-		exit();
+		throw new HttpException(403, "Invalid or missing CSRF token. Reload the page and try again.");
 	}
 
 	abstract public function index($id=NULL);
@@ -102,8 +107,7 @@ abstract class Controller {
 		} else {
 			$url = $url;
 		}
-		header("Location: ".$url);
-		exit();
+		throw new ResponseException(Response::redirect($url));
 	}
 	
 	public function render($view=NULL) {
@@ -114,10 +118,10 @@ abstract class Controller {
 			$this->beforeRender();
 			$this->view->content_for_layout = $this->view->fetch($this->controllerName().".".$view);
 			$this->view->title_for_layout = $this->tfl;
-			echo $this->showDebug().$this->view->fetch("", "layout");
+			$html = $this->showDebug().$this->view->fetch("", "layout");
 			$this->afterRender();
 			$this->debug->clearLogs();
-			exit();
+			throw new ResponseException(Response::html($html));
 		}else{
 			$this->renderTheme($this->html->type);
 		}
@@ -126,9 +130,9 @@ abstract class Controller {
 	public function renderTheme($theme,$file='index.htm'){
 		$this->beforeRender();
 		$path = Absolute_Path.APPDIR.DIRSEP.$theme.DIRSEP."$file";
-		echo $this->themes->fetch($path);
+		$html = $this->themes->fetch($path);
 		$this->afterRender();
-		exit;
+		throw new ResponseException(Response::html($html));
 	}
 
 	public function fetchTheme($theme,$file='index.htm'){
@@ -162,9 +166,7 @@ abstract class Controller {
 	}
 	
 	public function isAjax() {
-		//var_dump($_SERVER);
-		//die();
-		return (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH']=="XMLHttpRequest");
+		return $this->request->isAjax();
 	} 
 	
 }

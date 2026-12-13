@@ -75,6 +75,32 @@ class MyApplication extends Flavor\Application {
 
 `X::getInstance()` still works and returns the same object the framework injects, but it is deprecated. Models created with `new post()` and controllers or `appviews` that call `parent::__construct()` without arguments take their services from the default container. `$this->registry` keeps the values of the request (`validateErrors`, `action`) and still returns services by name (`$this->registry->db`).
 
+### Requests, responses and routes
+
+Each request is a `Flavor\Http\Request` and each answer a `Flavor\Http\Response`. Both are immutable and use PSR-7's method names (`getMethod()`, `getHeaderLine()`, `getParsedBody()`, `withHeader()`...). They are the framework's own classes, since FlavorPHP has no dependencies. In a controller, the request is `$this->request`.
+
+An action can still `echo`, call `render()` or `redirect()`. It can also return a string or a `Response`:
+
+```php
+public function show($id = null) {
+    return Response::json($this->post->find($id));
+}
+```
+
+`render()`, `renderTheme()`, `redirect()` and the REST `response()` no longer call `exit()`. They end the action by throwing a `Flavor\Http\ResponseException` that the router catches, so the code after them still does not run. Do not catch `Throwable` around them in your actions. Errors work the same way: `throw new Flavor\Http\HttpException(404)` shows `app/views/errors/404.php` (or a plain page) with that status, and a missing CSRF token is a 403.
+
+`app/routes.php` can declare routes before the conventional `controller/action/param` URLs:
+
+```php
+$this->get('posts/{id:\d+}', 'posts@show');            // posts_controller::show($id)
+$this->post('posts', 'posts@create');
+$this->any('ping', fn (Flavor\Http\Request $request) => 'pong');
+```
+
+`{name}` matches one segment and `{name:regex}` what the regex matches. The values are passed to the action in order and are also request attributes. A path that matches with another method answers 405. `add()` rewrites keep working.
+
+Middleware wraps every request, with PSR-15's `process(Request, RequestHandlerInterface)` method. The defaults add the security headers and turn exceptions into error pages. Add your own by overriding `Flavor\Application::middleware()`. `$app->handle(new Request('GET', 'posts'))` returns the response without sending it, which helps in tests.
+
 The `multiapp/` example was removed: with the document root in `public/`, each application is its own project folder.
 
 ⛔️ DEPRECATED

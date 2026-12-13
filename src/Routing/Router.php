@@ -5,191 +5,152 @@ namespace Flavor\Routing;
 use Flavor\Container\Container;
 use Flavor\Controller\Controller;
 use Flavor\Controller\RestController;
+use Flavor\Http\HttpException;
+use Flavor\Http\Request;
+use Flavor\Http\RequestHandlerInterface;
+use Flavor\Http\Response;
+use Flavor\Http\ResponseException;
 use Flavor\Support\Registry;
+use InvalidArgumentException;
 use ReflectionMethod;
+use Throwable;
 
-class Router{
+/**
+ * Finds the code for a request and returns its response.
+ *
+ * Routes declared in app/routes.php come first:
+ *
+ *     $this->get('posts/{id:\d+}', 'posts@show');      // posts_controller::show($id)
+ *     $this->post('posts', 'posts@create');
+ *     $this->get('ping', fn (Request $request) => Response::text('pong'));
+ *
+ * Then the conventional URLs: controller/action/param, with the rewrites of add().
+ */
+class Router implements RequestHandlerInterface {
+
+	private const METHODS = array('GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS');
+
 	private $registry;
-	private $class = array(
-		'controller'=>'index',
-		'action'=>'index',
-		'params'=>''
-	);
-	private $route,$uri,$originalUri;
-	private $routes = array();
-	private $parts;
-	
 	private $container;
 
-	public function __construct(Registry $registry, Container $container) {
+	/** @var array<string, string> target => pattern, for add() */
+	private $routes = array();
+
+	/** @var array<int, array{methods: array<int, string>, regex: string, handler: mixed}> */
+	private $explicit = array();
+
+	/** @var string */
+	private $controllersDir;
+
+	public function __construct(Registry $registry, Container $container, ?string $controllersDir = null) {
 		$this->registry = $registry;
 		$this->container = $container;
+		$this->controllersDir = $controllersDir ?? Absolute_Path.APPDIR.DIRSEP.'controllers';
 		$this->getRoutes();
 	}
-	
+
+	/**
+	 * @deprecated 4.0 Use handle() with a Request. Kept for code that called dispatch().
+	 */
 	public function dispatch() {
-		$this->getController();
-
-		$controller = $this->class['controller'];
-		$action = $this->class['action'];
-		$params = $this->class['params'];
-		$this->registry->action = $action;
-		
-		$class = $controller."_controller";
-		$controller = $this->container->make($class);
-
-		if(!$this->isAction($controller, $action)) {
-			$this->notFound();
-		}
-
-		$controller->action = $action;
-		$controller->params = $params;
-
-		if($params)
-			$controller->$action($params);
-		else
-			$controller->$action();
+		$this->handle(Request::fromGlobals((string) $this->registry['path']))->send();
 	}
-	
-	private function getController(){
-		$this->route = (empty($_GET['url']) || !is_string($_GET['url']))?'': $_GET['url'];
-		$controller = "index";
-		$action = "index";
-		
-		if(empty($this->route))
-			$this->route = "index";
 
-		$this->originalUri = $this->cleanRoute($this->route);
-		$this->cleanRoute();
-		$this->getParams();
-		
-		$params = null;
-		if (isset($this->parts[0])){
-			if (is_numeric($this->parts[0])){
-				$controller = "index";
-				$action = "index";
-				$params = $this->parts[0];
-				unset($this->parts[0]);
-			}else{
-				if($this->controllerExists($this->parts[0])){
-					$controller = $this->parts[0];
-					unset($this->parts[0]);
-					
-					if(isset($this->parts[1]) and is_numeric($this->parts[1]) and $this->parts[1]){
-						$action = 'index';
-						$params = $this->parts[1];						
-						unset($this->parts[1]);
-					}elseif(isset($this->parts[1])){
-						$action = $this->parts[1];
+	public function handle(Request $request): Response {
+		// Controllers built from here on receive this request.
+		$this->container->set(Request::class, $request);
+		$this->container->set('request', $request);
 
-						if(isset($this->parts[2])){
-							$params = $this->parts[2];
-							unset($this->parts[2]);							
-						}else{
-							$params = null;
-						}
-						unset($this->parts[1]);
-					}else{
-						$action = 'index';
-						$params = null;
-					}
-				} else {					
-					if ($this->parts[0] == "index") {
-						$path = Absolute_Path.APPDIR.DIRSEP."views/start/index.php";
-						if(file_exists($path)){
-							ob_start();
-							include ($path);
-							$contents = ob_get_contents();
-							ob_end_clean();
-							echo $contents;
-							exit;
-						}
-					}
-					$this->notFound();
+		$path = $request->getPath();
+		$method = $request->getMethod();
+		$allowed = array();
+		foreach ($this->explicit as $route) {
+			if (!preg_match($route['regex'], $path, $matches)) {
+				continue;
+			}
+			if (!in_array($method, $route['methods'], true) && !($method === 'HEAD' && in_array('GET', $route['methods'], true))) {
+				$allowed = array_merge($allowed, $route['methods']);
+				continue;
+			}
+			$params = array();
+			foreach ($matches as $name => $value) {
+				if (is_string($name)) {
+					$params[$name] = $value;
+					$request = $request->withAttribute($name, $value);
 				}
 			}
-		}else{
-			$controller = "index";
+			$this->container->set(Request::class, $request);
+		$this->container->set('request', $request);
+			return $this->runHandler($route['handler'], $request, $params);
+		}
+		if ($allowed) {
+			throw new HttpException(405, '', array('Allow' => implode(', ', array_unique($allowed))));
 		}
 
-		$this->class['controller'] = $controller;
-		$this->class['action'] = $action;
-		$this->class['params'] = $params;
-	}
-
-	private function _notFound($error="") {
-		header('HTTP/1.0 404 Not Found');
-		header('Content-Type: text/html; charset=utf-8');
-		die("404 Controller action Not Found");
-	}
-	
-	
-	private function notFound($error="") {
-		header('HTTP/1.0 404 Not Found');
-		header('Content-Type: text/html; charset=utf-8');
-	
-		$path = Absolute_Path.APPDIR.DIRSEP."views/errors/404.php";
-		if(file_exists($path)){
-			ob_start();
-			include ($path);
-			$contents = ob_get_contents();
-			ob_end_clean();
-			echo $contents;
-			exit;
-		} else {
-			die("404 Controller action Not Found");
+		list($controller, $action, $param) = $this->resolve($path);
+		if ($controller === null) {
+			return $this->startPage();
 		}
-	}	
+		return $this->runAction($controller, $action, $param === null ? array() : array($param), $request);
+	}
 
-	/*
-	 * - Si no se envia el parametro $route, deja en $this->uri la url formateada y 
-	 *   en $this->parts deja todas las partes listas para procesar.
-	 * - Si se define $route, únicamente retorna la url formateada correctamente.
+	public function get($pattern, $handler) {
+		$this->map(array('GET'), $pattern, $handler);
+	}
+
+	public function post($pattern, $handler) {
+		$this->map(array('POST'), $pattern, $handler);
+	}
+
+	public function put($pattern, $handler) {
+		$this->map(array('PUT'), $pattern, $handler);
+	}
+
+	public function patch($pattern, $handler) {
+		$this->map(array('PATCH'), $pattern, $handler);
+	}
+
+	public function delete($pattern, $handler) {
+		$this->map(array('DELETE'), $pattern, $handler);
+	}
+
+	public function any($pattern, $handler) {
+		$this->map(self::METHODS, $pattern, $handler);
+	}
+
+	/**
+	 * Declares a route. {name} matches one path segment, {name:regex} what the regex
+	 * matches. The handler is "controller@action" (posts@show runs
+	 * posts_controller::show() with the values in order) or a callable that receives the
+	 * request and the values, and returns a Response or a string.
 	 *
-	 * ejemplo de salida => 
-	 *  uri: index/saludo/1
- 	 *  parts: array([0]=>index,[1]=>saludo,[2]=>1)
- 	 *  -------------------------------
-	 *  uri: dos/nombre/victor/a/b/c
- 	 *  parts: array([0]=>dos,[1]=>nombre,[2]=>victor,[3]=>a,[4]=>b,[5]=>c)
+	 * @param array<int, string> $methods
+	 * @param mixed $handler
 	 */
-	private function cleanRoute($route=null){
-		$parts = array();
-		$uri = null;
-		foreach(explode("/", preg_replace("{/*(.+?)/*$}", "\\1", ($route?$route:$this->route))) as $v){
-			$v = trim($v);
-			if($v!=''){
-				if(!$route)
-					$parts[] = $v;
-				$uri .= $v.'/';
+	public function map(array $methods, $pattern, $handler) {
+		$methods = array_map('strtoupper', $methods);
+		foreach ($methods as $method) {
+			if (!in_array($method, self::METHODS, true)) {
+				throw new InvalidArgumentException("Unknown HTTP method '".$method."'");
 			}
 		}
-		if($route){
-			return $uri;
-		}else{
-			$this->uri = $uri;
-			$this->parts = $parts;
+		if (!is_callable($handler) && !(is_string($handler) && preg_match('/^[A-Za-z0-9_]+@[A-Za-z][A-Za-z0-9_]*$/', $handler))) {
+			throw new InvalidArgumentException('A route handler is "controller@action" or a callable');
 		}
+		$this->explicit[] = array('methods' => $methods, 'regex' => $this->compile((string) $pattern), 'handler' => $handler);
 	}
-	
-	/*
-	 * Extrae el parámetro que se enviará y busca las rutas definidas en $this->routes para procesarlas.
+
+	/**
+	 * Rewrites URLs that match $GET (a regex) to $target ("controller/action/$1").
 	 */
-	private function getParams(){
-		foreach($this->routes as $target=>$route){
-			if(preg_match("|^$route/$|",($this->uri!='index/')?$this->uri:'',$out)){
-				if(isset($out)){
-					unset($out[0]);
-					foreach($out as $k=>$v)
-						$target = str_replace("\$$k",$v,$target);
-					if(!($this->controllerExists($this->parts[0]) and ($route=='(.*)' or $route=='(.+)'))){
-						$this->route = $this->cleanRoute($target);
-						$this->cleanRoute();
-						break;
-					}
-				}
-			}
-		}		
+	public function add($GET, $target){
+		if(is_array($target)){
+			$controller = isset($target['controller'])?$target['controller']:'index';
+			$action = isset($target['action'])?$target['action']:'index';
+			$params = isset($target['params'])?$target['params']:null;
+			$target = "$controller/$action/$params";
+		}
+		$this->routes[$target] = $GET;
 	}
 
 	/**
@@ -219,29 +180,183 @@ class Router{
 		return true;
 	}
 
+	/**
+	 * @param array<string, string> $params
+	 */
+	private function runHandler($handler, Request $request, array $params) {
+		if (is_string($handler) && !is_callable($handler)) {
+			list($controller, $action) = explode('@', $handler, 2);
+			return $this->runAction($controller, $action, array_values($params), $request);
+		}
+		return $this->capture(function () use ($handler, $request, $params) {
+			return call_user_func_array($handler, array_merge(array($request), array_values($params)));
+		});
+	}
+
+	/**
+	 * @param array<int, string> $args
+	 */
+	private function runAction($controller, $action, array $args, Request $request) {
+		if (!$this->controllerExists($controller)) {
+			throw new HttpException(404);
+		}
+		if (isset($this->registry['action'])) {
+			$this->registry->modify('action', $action);
+		} else {
+			$this->registry->action = $action;
+		}
+		$class = $controller.'_controller';
+
+		return $this->capture(function () use ($class, $action, $args) {
+			$instance = $this->container->make($class);
+			if (!$this->isAction($instance, $action)) {
+				throw new HttpException(404);
+			}
+			$instance->action = $action;
+			$instance->params = $args ? $args[0] : null;
+			return $instance->$action(...$args);
+		});
+	}
+
+	/**
+	 * Runs $code and builds the response from what it returns (a Response or a string),
+	 * what it echoes, or the response that render(), redirect() or response() throws.
+	 */
+	private function capture(callable $code) {
+		$level = ob_get_level();
+		ob_start();
+		try {
+			$result = $code();
+		} catch (ResponseException $e) {
+			$output = $this->endBuffer($level);
+			$response = $e->getResponse();
+			if ($output !== '' && $response->getStatusCode() < 300) {
+				$response = $response->withBody($output.$response->getBody());
+			}
+			return $response;
+		} catch (Throwable $e) {
+			$this->endBuffer($level);
+			throw $e;
+		}
+		$output = $this->endBuffer($level);
+
+		if ($result instanceof Response) {
+			return $output === '' ? $result : $result->withBody($output.$result->getBody());
+		}
+		if (is_string($result) || is_int($result) || is_float($result)) {
+			$output .= $result;
+		}
+		return Response::html($output);
+	}
+
+	private function endBuffer($level) {
+		$output = '';
+		while (ob_get_level() > $level) {
+			$output = (string) ob_get_clean().$output;
+		}
+		return $output;
+	}
+
+	private function startPage() {
+		$path = Absolute_Path.APPDIR.DIRSEP.'views'.DIRSEP.'start'.DIRSEP.'index.php';
+		if (!is_file($path)) {
+			throw new HttpException(404);
+		}
+		return $this->capture(function () use ($path) {
+			include $path;
+		});
+	}
+
+	/**
+	 * The controller, action and parameter of a conventional URL. A null controller
+	 * means the start page.
+	 *
+	 * @return array{0: string|null, 1: string, 2: string|null}
+	 */
+	private function resolve($path) {
+		$parts = $this->rewrite($this->segments($path === '' ? 'index' : $path));
+
+		if (is_numeric($parts[0])) {
+			return array('index', 'index', $parts[0]);
+		}
+		if (!$this->controllerExists($parts[0])) {
+			if ($parts[0] === 'index') {
+				return array(null, 'index', null);
+			}
+			throw new HttpException(404);
+		}
+		$controller = $parts[0];
+		if (isset($parts[1]) && is_numeric($parts[1]) && $parts[1]) {
+			return array($controller, 'index', $parts[1]);
+		}
+		if (isset($parts[1])) {
+			return array($controller, $parts[1], $parts[2] ?? null);
+		}
+		return array($controller, 'index', null);
+	}
+
+	/**
+	 * Applies the first matching add() rewrite. A catch-all rule does not hide an
+	 * existing controller.
+	 *
+	 * @param array<int, string> $parts
+	 * @return array<int, string>
+	 */
+	private function rewrite(array $parts) {
+		$uri = implode('/', $parts).'/';
+		foreach ($this->routes as $target => $route) {
+			if (preg_match('|^'.$route.'/$|', $uri !== 'index/' ? $uri : '', $out)) {
+				unset($out[0]);
+				foreach ($out as $k => $v) {
+					$target = str_replace('$'.$k, $v, $target);
+				}
+				if (!($this->controllerExists($parts[0]) && ($route == '(.*)' || $route == '(.+)'))) {
+					$rewritten = $this->segments($target);
+					return $rewritten ?: array('index');
+				}
+			}
+		}
+		return $parts;
+	}
+
+	/** @return array<int, string> */
+	private function segments($path) {
+		$parts = array();
+		foreach (explode('/', (string) $path) as $part) {
+			$part = trim($part);
+			if ($part !== '') {
+				$parts[] = $part;
+			}
+		}
+		return $parts ?: array('index');
+	}
+
+	private function compile($pattern) {
+		$pattern = trim($pattern, '/');
+		$regex = preg_replace_callback('/\{([A-Za-z_][A-Za-z0-9_]*)(?::((?:[^{}]+|\{[^{}]*\})+))?\}|[^{]+/', function ($m) {
+			if ($m[1] === null) {
+				return preg_quote((string) $m[0], '#');
+			}
+			return '(?P<'.$m[1].'>'.($m[2] ?? '[^/]+').')';
+		}, $pattern, -1, $count, PREG_UNMATCHED_AS_NULL);
+		$regex = '#^'.$regex.'$#';
+		if (@preg_match($regex, '') === false) {
+			throw new InvalidArgumentException("Invalid route pattern '".$pattern."'");
+		}
+		return $regex;
+	}
+
 	private function controllerExists($controller){
 		if(!is_string($controller) || !preg_match('/^[A-Za-z0-9_]+$/', $controller)){
 			return false;
 		}
-		return file_exists(Absolute_Path.APPDIR.DIRSEP.'controllers'.DIRSEP."{$controller}_controller.php");
+		return is_file($this->controllersDir.DIRSEP."{$controller}_controller.php");
 	}
+
 	/*
 	 * Obtiene las rutas desde el archivo app/routes.php
 	 */
 	private function getRoutes(){
 		require(Absolute_Path.APPDIR.DIRSEP.'routes.php');
-	}
-	
-	/*
-	 * Agrega una ruta manual
-	 */
-	public function add($GET,$target){
-		if(is_array($target)){
-			$controller = isset($target['controller'])?$target['controller']:'index';
-			$action = isset($target['action'])?$target['action']:'index';
-			$params = isset($target['params'])?$target['params']:null;
-			$target = "$controller/$action/$params";
-		}
-		$this->routes[$target] = $GET;
 	}
 }
