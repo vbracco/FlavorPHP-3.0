@@ -24,6 +24,20 @@ define('DB_Engine', 'mysqli');
 
 If `DB_Engine` is missing or empty, `mysqli` is used. Existing configs that still say `'mysql'` keep working: they are served by the `mysqli` driver.
 
+## Escaping output
+
+Print every value that is not trusted HTML through `e()`, which escapes it for HTML text and quoted attributes:
+
+```php
+<h1><?php echo e($post['title']); ?></h1>
+```
+
+In views, `$this->escape($value)` does the same. The HTML helpers (`textInput`, `hiddenField`, `textArea`, `select`, `radioButton`, `image`, `form`, `linkTo`...) escape the names, values and URLs you pass. The link text of `linkTo()` and every `$html_attributes` argument are HTML, so escape any value you put in them.
+
+Theme templates escape `{name}`, `{array.key}` and `{$name}` by default. Add `|raw` to print trusted HTML as it is: `{content|raw}`, `{post.body|raw}`, `{$content|raw}`.
+
+To show HTML written by users (comments, posts), clean it with `security::getInstance()->clean($html)`. It keeps a short list of formatting tags and safe links, and removes scripts, event handlers and `javascript:` URLs.
+
 ## Models and SQL
 
 Models send every value as a bound parameter of a prepared statement, and check table and column names against the table before they reach the SQL. Methods that take a column name (`findBy()`, `findAllBy()`, the `$fields` and `$order` of `findAll()`) throw `InvalidArgumentException` when it is not a column of the table, and `$limit` must be a number or `offset, count`.

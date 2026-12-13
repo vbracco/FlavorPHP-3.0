@@ -48,6 +48,7 @@ class pagination extends singleton {
 
 
 	private function getPagination($adjacents = 1) {
+		$target = e($this->targetpage);
 		$prev = $this->page - 1;
 		$next = $this->page + 1;
 		$lastpage = ceil($this->total_rows / $this->limit);
@@ -58,7 +59,7 @@ class pagination extends singleton {
 				   
 			//previous button
 			if ($this->page > 1) {
-				$pagination .= "<a href=\"". $this->targetpage. $prev ."\">".$this->l10n->__("Anterior")."</a>";
+				$pagination .= "<a href=\"". $target. $prev ."\">".$this->l10n->__("Anterior")."</a>";
 			} else {
 				$pagination .= "<span class=\"disabled\">".$this->l10n->__("Anterior")."</span>";
 			}
@@ -69,7 +70,7 @@ class pagination extends singleton {
 					if ($counter == $this->page) {
 						$pagination .= '<span class="current">'.$counter.'</span>';
 					} else {
-				    	$pagination .= '<a href="'.$this->targetpage . $counter . '">'.$counter.'</a>';
+				    	$pagination .= '<a href="'.$target . $counter . '">'.$counter.'</a>';
 					}
 				}
 			} elseif ($lastpage >= 7 + ($adjacents * 2)) {
@@ -78,35 +79,35 @@ class pagination extends singleton {
 						if ($counter == $this->page) {
 							$pagination .= '<span class="current">'.$counter.'</span>';
 						} else {
-							$pagination .= '<a href="'.$this->targetpage . $counter.'">'.$counter.'</a>';
+							$pagination .= '<a href="'.$target . $counter.'">'.$counter.'</a>';
 						}
 					}
 					$pagination .= "...";
-					$pagination .= '<a href="'.$this->targetpage . $lpm1 .'">'.$lpm1.'</a>';
-					$pagination .= '<a href="'.$this->targetpage. $lastpage.'">'.$lastpage.'</a>';       
+					$pagination .= '<a href="'.$target . $lpm1 .'">'.$lpm1.'</a>';
+					$pagination .= '<a href="'.$target. $lastpage.'">'.$lastpage.'</a>';       
 				} elseif ($lastpage - ($adjacents * 2) > $this->page && $this->page > ($adjacents * 2)) {
-					$pagination .= '<a href="'.$this->targetpage.'1/">1</a>';
-					$pagination .= '<a href="'.$this->targetpage.'2/">2</a>';
+					$pagination .= '<a href="'.$target.'1/">1</a>';
+					$pagination .= '<a href="'.$target.'2/">2</a>';
 					$pagination .= '...';
 					for ($counter = $this->page - $adjacents; $counter <= $this->page + $adjacents; $counter++) {
 						if ($counter == $this->page) {
 							$pagination .= '<span class="current">'.$counter.'</span>';
 						} else {
-							$pagination .= '<a href="'.$this->targetpage.$counter.'">'.$counter.'</a>';
+							$pagination .= '<a href="'.$target.$counter.'">'.$counter.'</a>';
 						}
 					}
 					$pagination .= '...';
-					$pagination .= '<a href="'.$this->targetpage.$lpm1.'">'.$lpm1.'</a>';
-					$pagination .= '<a href="'.$this->targetpage.$lastpage.'">'.$lastpage.'</a>';
+					$pagination .= '<a href="'.$target.$lpm1.'">'.$lpm1.'</a>';
+					$pagination .= '<a href="'.$target.$lastpage.'">'.$lastpage.'</a>';
 				} else {
-					$pagination .= '<a href="'.$this->targetpage.'1/">1</a>';
-					$pagination .= '<a href="'.$this->targetpage.'2/">2</a>';
+					$pagination .= '<a href="'.$target.'1/">1</a>';
+					$pagination .= '<a href="'.$target.'2/">2</a>';
 					$pagination .= '...';
 					for ($counter = $lastpage - (1 + ($adjacents * 3)); $counter <= $lastpage; $counter++) {
 						if ($counter == $this->page) {
 							$pagination .= '<span class="current">'.$counter.'</span>';
 						} else {
-							$pagination .= '<a href="'.$this->targetpage.$counter.'">'.$counter.'</a>';
+							$pagination .= '<a href="'.$target.$counter.'">'.$counter.'</a>';
 						}
 					}
 				}
@@ -114,7 +115,7 @@ class pagination extends singleton {
 		   
 			//next button
 			if ( $this->page < $counter - 1 ) {
-				$pagination .= "<a href=\"".$this->targetpage . $next."\">".$this->l10n->__("Siguiente")."</a>";
+				$pagination .= "<a href=\"".$target . $next."\">".$this->l10n->__("Siguiente")."</a>";
 			} else {
 				$pagination .= "<span class=\"disabled\">".$this->l10n->__("Siguiente")."</span>";
 			}

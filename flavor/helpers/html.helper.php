@@ -30,51 +30,51 @@ class html extends singleton {
 	}
 
 	public function includeCanonical($url = "") {
-		$canonical = "<link rel=\"canonical\" href=\"".$this->path.$url."\" />";
+		$canonical = "<link rel=\"canonical\" href=\"".e($this->path.$url)."\" />";
 		return $canonical;
 	}
 
 	public function charsetTag($charSet) {		
-		$charSet = "<meta charset=\"".$charSet."\">"; // updated for HTML5
+		$charSet = "<meta charset=\"".e($charSet)."\">"; // updated for HTML5
 		return $charSet;
 	}
 
 	public function includeCss($css) {
-		$css = "<link rel=\"stylesheet\" href=\"".$this->path.APPDIR."/".$this->type."/css/".$css.".css\" type=\"text/css\" />\n";
+		$css = "<link rel=\"stylesheet\" href=\"".e($this->path.APPDIR."/".$this->type."/css/".$css.".css")."\" type=\"text/css\" />\n";
 		return $css;
 	}
 
 	public function includeCssAbsolute($css) {
-		$css = "<link rel=\"stylesheet\" href=\"".$this->path.APPDIR."/libs/".$css.".css\" type=\"text/css\" />\n";
+		$css = "<link rel=\"stylesheet\" href=\"".e($this->path.APPDIR."/libs/".$css.".css")."\" type=\"text/css\" />\n";
 		return $css;
 	}
 
 	public function includeJs($js) {
 		if($this->type == "views"){
-			$js = "<script type=\"text/javascript\" src=\"" . $this->path . APPDIR."/libs/js/" . $js . ".js\"></script>\n";
+			$js = "<script type=\"text/javascript\" src=\"" . e($this->path . APPDIR."/libs/js/" . $js . ".js") . "\"></script>\n";
 		}else{
-			$js = "<script type=\"text/javascript\" src=\"" . $this->path . APPDIR."/" . $this->type . "/js/" . $js . ".js\"></script>\n";
+			$js = "<script type=\"text/javascript\" src=\"" . e($this->path . APPDIR."/" . $this->type . "/js/" . $js . ".js") . "\"></script>\n";
 		}
 		return $js;
 	}
 
 	public function includeJsAbsolute($js) {
-		$js = "<script type=\"text/javascript\" src=\"".$js."\"></script>\n";
+		$js = "<script type=\"text/javascript\" src=\"".e($js)."\"></script>\n";
 		return $js;
 	}
 	
 	public function includeFavicon($icon="favicon.ico") {
-		$favicon = "<link rel=\"shortcut icon\" href=\"".$this->path.APPDIR.'/'.$this->type."/images/".$icon."\" />\n";
+		$favicon = "<link rel=\"shortcut icon\" href=\"".e($this->path.APPDIR.'/'.$this->type."/images/".$icon)."\" />\n";
 		return $favicon;
 	}
 
 	public function includeRSS($rssUrl="feed/rss/") {
-		$rss = "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS 2.0\" href=\"".$this->path.$rssUrl."\" />\n";
+		$rss = "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"RSS 2.0\" href=\"".e($this->path.$rssUrl)."\" />\n";
 		return $rss;
 	}
 
 	public function includeATOM($atomUrl="feed/atom/") {
-		$atom = "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"Atom 1.0\" href=\"".$this->path.$atomUrl."\" />\n";
+		$atom = "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"Atom 1.0\" href=\"".e($this->path.$atomUrl)."\" />\n";
 		return $atom;
 	}
 
@@ -120,24 +120,25 @@ class html extends singleton {
 
 	public function form($url, $method="POST" , $html_attributes = ""){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".$this->path.$url."\" method=\"" . $method. "\" " . $html_attributes .">";
+		return "<form action=\"".e($this->path.$url)."\" method=\"" . e($method). "\" " . $html_attributes .">";
 	}
 	
 	public function formAbsolute($url, $method="POST" , $html_attributes = ""){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".$url."\" method=\"" . $method. "\" " . $html_attributes .">";
+		return "<form action=\"".e($url)."\" method=\"" . e($method). "\" " . $html_attributes .">";
 	}
 
 	public function formFiles($url){
 		$url = (substr($url,-1,1)!="/")?$url."/":$url;
-		return "<form action=\"".$this->path.$url."\" method=\"post\" enctype=\"multipart/form-data\">";
+		return "<form action=\"".e($this->path.$url)."\" method=\"post\" enctype=\"multipart/form-data\">";
 	}
 
 	public function linkTo($text, $url="", $html_attributes="", $absolute = false) {
 		if (!is_file($url)) {		
 			$url = (substr($url,-1,1)!="/")?$url."/":$url;
 		}
-		$html = "<a href=\"".(!$absolute?$this->path:'').$url;
+		// $text and $html_attributes are HTML: escape any value in them with e().
+		$html = "<a href=\"".e((!$absolute?$this->path:'').$url);
 		$html .= "\"";
 		$html .= " $html_attributes ";
 		$html .= ">".$text."</a>";
@@ -151,11 +152,11 @@ class html extends singleton {
 	}
 
 	public function image($name, $alt=""){
-		return "<img src=\"".$this->path.APPDIR.'/'.$this->type."/images/".$name."\" alt=\"".$alt."\" title=\"".$alt."\" />";
+		return "<img src=\"".e($this->path.APPDIR.'/'.$this->type."/images/".$name)."\" alt=\"".e($alt)."\" title=\"".e($alt)."\" />";
 	}
 
 	public function imagePars($name, $extra=""){
-		return "<img src=\"".$this->path.APPDIR.'/'.$this->type."/images/".$name."\" ".$extra." />";
+		return "<img src=\"".e($this->path.APPDIR.'/'.$this->type."/images/".$name)."\" ".$extra." />";
 	}
 	
 	public function acceptCancelButtons($text, $url="#", $wrapper="div") {
@@ -216,11 +217,11 @@ class html extends singleton {
 		if (!is_file($url)) {
 			$url = (substr($url,-1,1)!="/")?$url."/":$url;
 		}
-		$html = "<a href=\"".$this->path.$url;
+		$html = "<a href=\"".e($this->path.$url);
 		$html .= "\"";
 		$html .= " $html_attributes ";
 		$html .= ">";
-		$html .= "<img src=\"".$this->path.APPDIR.'/'.$this->type."/images/".$name."\" alt=\"".$alt."\" title=\"".$alt."\" />".$text;
+		$html .= "<img src=\"".e($this->path.APPDIR.'/'.$this->type."/images/".$name)."\" alt=\"".e($alt)."\" title=\"".e($alt)."\" />".$text;
 		$html .= "</a>";
 		return $html;
 	}
@@ -231,14 +232,14 @@ class html extends singleton {
 	}
 
 	public function checkBox($name, $html_attributes="") {		
-		$html = "<input type='checkbox' name='".$name."'";
+		$html = "<input type='checkbox' name='".e($name)."'";
 		$html .= $html_attributes;
 		$html .= " />\n";		
 		return $html;
 	}
 		
 	public function radioButton($name, $value, $html_attributes=""){		
-		$html = "<input type='radio' value='".$value."' name='".$name."' ";
+		$html = "<input type='radio' value='".e($value)."' name='".e($name)."' ";
 		$html .= $html_attributes;
 		$html .= " />";		
 		return $html;
@@ -249,44 +250,44 @@ class html extends singleton {
 	 */
 	public function textField($name, $html_attributes="") {
 		trigger_error('Deprecated function, use textInput instead', E_USER_NOTICE);		
-		$html = "<input type='text' name='".$name."' id='".$name."' ";
+		$html = "<input type='text' name='".e($name)."' id='".e($name)."' ";
 		$html .= $html_attributes;
 		$html .= " />";		
 		return $html;
 	}
 	
 	public function textInput($name, $value, $html_attributes="") {
-		$html = "<input type='text' value='".$value."' name='".$name."' id='".$name."' ";
+		$html = "<input type='text' value='".e($value)."' name='".e($name)."' id='".e($name)."' ";
 		$html .= $html_attributes;
 		$html .= " />";		
 		return $html;
 	}	
 	
 	public function textArea($name, $value="", $html_attributes="") {		
-		$html = "<textarea id='".$name."' name='".$name."' ";
+		$html = "<textarea id='".e($name)."' name='".e($name)."' ";
 		$html .= $html_attributes;
 		$html .= ">";
-		$html .= $value;
+		$html .= e($value);
 		$html .= "</textarea>";		
 		return $html;
 	}
 	
 	public function hiddenField($name, $value, $html_attributes="") {
-		$html = "<input type='hidden' name='".$name."' value='".$value."'";
+		$html = "<input type='hidden' name='".e($name)."' value='".e($value)."'";
 		$html .= $html_attributes;
 		$html .= " />";
 		return $html;
 	}
 	
 	public function passwordField($name, $html_attributes=""){
-		$html = "<input type=\"password\" name=\"".$name."\" ";
+		$html = "<input type=\"password\" name=\"".e($name)."\" ";
 		$html .= $html_attributes;
 		$html .= " />";
 		return $html;
 	}
 	
 	public function select($name, $values, $selected="", $numericKey=false, $html_attributes="") {		
-		$html = "<select name='".$name."' ".$html_attributes.">\n";
+		$html = "<select name='".e($name)."' ".$html_attributes.">\n";
 		foreach ($values as $key=>$value){
 			$html .= "\t<option ";
 			if (!$numericKey) {
@@ -294,11 +295,11 @@ class html extends singleton {
 					$key = $value;
 				}
 			}
-			$html .= " value=\"$key\"";
-			if($selected==$key){
+			$html .= " value=\"".e($key)."\"";
+			if((string) $selected === (string) $key){
 				$html .= " selected=\"selected\"";
 			}
-			$html .= ">$value</option>\n";
+			$html .= ">".e($value)."</option>\n";
 		}		
 		$html .= "</select>\n";		
 		return $html;

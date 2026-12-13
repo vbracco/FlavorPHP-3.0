@@ -72,15 +72,31 @@ class views {
 			return false;
 		}
 		
-		foreach ($this->vars as $key => $value) {
-			$$key = $value;
-		}
+		return $this->renderFile($path, $this->vars);
+	}
 
+	/**
+	 * Includes a view with its variables in a scope of its own, so a variable named like
+	 * a local of fetch() (path, name...) can never change which file is included.
+	 *
+	 * @param array<string, mixed> $__flavorVars
+	 */
+	protected function renderFile($__flavorFile, array $__flavorVars) {
+		extract($__flavorVars, EXTR_SKIP);
 		ob_start();
-		include ($path);
-		$contents = ob_get_contents();
-		ob_end_clean();
+		try {
+			include $__flavorFile;
+		} finally {
+			$contents = ob_get_clean();
+		}
 		return $contents;
+	}
+
+	/**
+	 * Escapes a value for HTML. In views: <?php echo $this->escape($title); ?> or e($title).
+	 */
+	public function escape($value) {
+		return e($value);
 	}
 
 	public function fixNewlinesForCleanHtml($fixthistext) {
