@@ -51,11 +51,11 @@ class registry extends singleton implements ArrayAccess {
 		unset($this->vars[$key]);
 	}
 
-	public function offsetExists($offset) {
+	public function offsetExists(mixed $offset): bool {
 		return isset($this->vars[$offset]);
 	}
 
-	public function offsetGet($offset) {
+	public function offsetGet(mixed $offset): mixed {
 		if (isset($this->vars[$offset]) == false) {
 			return null;
 		}
@@ -63,16 +63,15 @@ class registry extends singleton implements ArrayAccess {
 		return $this->vars[$offset];
 	}
 
-	public function offsetSet($offset, $value) {
+	public function offsetSet(mixed $offset, mixed $value): void {
 		if (isset($this->vars[$offset]) == true) {
 			throw new Exception("Unable to set var '".$offset."'. Already set.");
 		}
 
 		$this->vars[$offset] = $value;
-		return true;
 	}
 
-	public function offsetUnset($offset) {
+	public function offsetUnset(mixed $offset): void {
 		unset($this->vars[$offset]);
 	}
 	

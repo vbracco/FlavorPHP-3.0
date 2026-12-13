@@ -253,19 +253,20 @@ class activeRecord implements ArrayAccess {
 		return $this->keyField;
 	}
     
-	public function offsetExists( $offset ) {
+	public function offsetExists(mixed $offset): bool {
 		return (isset( $this->record[$offset] ) || isset ($this->auxRecord[$offset]) );
 	}
 	
-	public function offsetGet( $offset ) {
+	public function offsetGet(mixed $offset): mixed {
 		if(array_key_exists($offset,$this->record)){
 			return $this->record[$offset];
 		}elseif(array_key_exists($offset,$this->auxRecord)){
 			return $this->auxRecord[$offset];
 		}
+		return null;
 	}
 
-	public function offsetSet( $offset, $value ) {
+	public function offsetSet(mixed $offset, mixed $value): void {
 		if( $offset == $this->keyField ) {
 			throw new Exception("Primary Key can't be set or changed");
 		}
@@ -276,7 +277,7 @@ class activeRecord implements ArrayAccess {
 		}
 	}
 
-	public function offsetUnset( $offset ) {
+	public function offsetUnset(mixed $offset): void {
 		if( isset( $this->record[$offset] ) ) {
 			unset( $this->record[$offset] );
 		}elseif( isset( $this->auxRecord[$offset]) ){

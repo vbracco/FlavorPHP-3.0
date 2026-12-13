@@ -23,3 +23,21 @@ define('DB_Engine', 'mysqli');
 ```
 
 If `DB_Engine` is missing or empty, `mysqli` is used. Existing configs that still say `'mysql'` keep working: they are served by the `mysqli` driver.
+
+## Development
+
+Install the development tools with [Composer](https://getcomposer.org/):
+
+```sh
+composer install
+```
+
+Then run the same checks as CI:
+
+```sh
+composer lint      # php -l on every PHP file
+composer test      # PHPUnit
+composer analyse   # PHPStan (level 5, existing issues listed in phpstan-baseline.neon)
+```
+
+GitHub Actions runs the lint and the tests on PHP 8.1, 8.2, 8.3 and 8.4, and PHPStan on PHP 8.3. When you fix an issue listed in `phpstan-baseline.neon`, remove its entry, or regenerate the file with `vendor/bin/phpstan analyse --generate-baseline`.

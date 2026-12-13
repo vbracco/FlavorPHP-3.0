@@ -1,0 +1,25 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80100
+    paths:
+        - flavor
+        - app
+        - index.php
+        - tests
+    excludePaths:
+        - app/libs/js
+        - app/views
+    bootstrapFiles:
+        - tests/phpstan-constants.php
+    dynamicConstantNames:
+        - requiresBD
+        - DB_Engine
+        - DB_Server
+        - DB_name
+        - DB_User
+        - DB_Password
+        - DB_Port
+        - Path

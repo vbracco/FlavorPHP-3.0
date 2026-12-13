@@ -1,0 +1,31 @@
+{
+    "name": "vbracco/flavorphp",
+    "description": "FlavorPHP 3.0, an MVC framework for PHP 8.1+.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-mysqli": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload-dev": {
+        "classmap": ["flavor/", "app/appcontroller.php", "app/appviews.php"],
+        "psr-4": {
+            "Flavor\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null",
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G"
+    }
+}
