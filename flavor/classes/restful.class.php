@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -29,7 +29,7 @@ abstract class restful extends controller {
 	}
 
     public function index($id = NULL) {
-		$this->method = $_SERVER['REQUEST_METHOD'];
+		$this->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
         if ($this->method == 'POST' && array_key_exists('HTTP_X_HTTP_METHOD', $_SERVER)) {
             if ($_SERVER['HTTP_X_HTTP_METHOD'] == 'DELETE') {
                 $this->method = 'DELETE';
@@ -64,7 +64,7 @@ abstract class restful extends controller {
         header("Access-Control-Allow-Orgin: *");
         header("Access-Control-Allow-Methods: *");
         header("Content-Type: ".$contentType);
-        header("HTTP/1.1 " . $status . " " . $this->getStatus($status));
+        http_response_code((int) $status);
         if ($contentType == "application/json")
         {
             echo json_encode($data);
@@ -74,15 +74,6 @@ abstract class restful extends controller {
         die();
     }
 	
-	private function getStatus($code) {
-        $status = array(  
-            200 => 'OK',
-            404 => 'Not Found',   
-            405 => 'Method Not Allowed',
-            500 => 'Internal Server Error',
-        ); 
-        return ($status[$code]) ? $status[$code] : $status[500]; 
-    }
 	
 	abstract protected function get($data);
     abstract protected function post($data);

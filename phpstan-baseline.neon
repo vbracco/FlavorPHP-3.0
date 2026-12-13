@@ -13,38 +13,8 @@ parameters:
 			path: flavor/classes/activeRecord.class.php
 
 		-
-			message: '#^Class singleton referenced with incorrect case\: Singleton\.$#'
-			identifier: class.nameCase
-			count: 1
-			path: flavor/classes/cache.class.php
-
-		-
-			message: '#^Default value of the parameter \#2 \$expiration \(false\) of method cacheFile\:\:get\(\) is incompatible with type int\.$#'
-			identifier: parameter.defaultValue
-			count: 1
-			path: flavor/classes/cacheFile.class.php
-
-		-
-			message: '#^Method cacheFile\:\:__set\(\) with return type void returns null but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: flavor/classes/cacheFile.class.php
-
-		-
-			message: '#^Result of method cacheFile\:\:set\(\) \(void\) is used\.$#'
-			identifier: method.void
-			count: 1
-			path: flavor/classes/cacheFile.class.php
-
-		-
 			message: '#^Comparison operation "\>\=" between 0 and 0 is always true\.$#'
 			identifier: greaterOrEqual.alwaysTrue
-			count: 1
-			path: flavor/classes/gettext.class.php
-
-		-
-			message: '#^Method gettext\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
-			identifier: return.void
 			count: 1
 			path: flavor/classes/gettext.class.php
 
@@ -151,44 +121,8 @@ parameters:
 			path: flavor/classes/mysqli_db.class.php
 
 		-
-			message: '#^Method registry\:\:__set\(\) with return type void returns true but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: flavor/classes/registry.class.php
-
-		-
-			message: '#^Undefined variable\: \$key$#'
-			identifier: variable.undefined
-			count: 1
-			path: flavor/classes/registry.class.php
-
-		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: flavor/classes/restful.class.php
-
-		-
 			message: '#^Property router\:\:\$originalUri is never read, only written\.$#'
 			identifier: property.onlyWritten
-			count: 1
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Undefined variable\: \$route$#'
-			identifier: variable.undefined
-			count: 3
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Variable \$action might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Variable \$controller might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: flavor/classes/router.class.php
 
@@ -199,70 +133,10 @@ parameters:
 			path: flavor/classes/router.class.php
 
 		-
-			message: '#^Variable \$route in isset\(\) is never defined\.$#'
-			identifier: isset.variable
-			count: 3
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Access to an undefined property CachedFileReader\:\:\$error\.$#'
-			identifier: property.notFound
-			count: 2
-			path: flavor/classes/streams.class.php
-
-		-
-			message: '#^Access to an undefined property streams\:\:\$error\.$#'
-			identifier: property.notFound
-			count: 2
-			path: flavor/classes/streams.class.php
-
-		-
-			message: '#^Method CachedFileReader\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
-			identifier: return.void
-			count: 2
-			path: flavor/classes/streams.class.php
-
-		-
-			message: '#^Method streams\:\:__construct\(\) with return type void returns false but should not return anything\.$#'
-			identifier: return.void
-			count: 2
-			path: flavor/classes/streams.class.php
-
-		-
-			message: '#^Method themes\:\:__set\(\) with return type void returns true but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: flavor/classes/themes.class.php
-
-		-
-			message: '#^Method views\:\:__set\(\) with return type void returns true but should not return anything\.$#'
-			identifier: return.void
-			count: 1
-			path: flavor/classes/views.class.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 2
-			path: flavor/classes/views.class.php
-
-		-
-			message: '#^Variable \$fixedtext_array might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: flavor/classes/views.class.php
-
-		-
-			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$html_attributes\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: flavor/helpers/html.helper.php
-
-		-
-			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$url\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: flavor/helpers/html.helper.php
 
 		-
 			message: '#^Variable \$counter might not be defined\.$#'

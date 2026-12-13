@@ -1,8 +1,8 @@
-# FlavorPHP 2.0
+# FlavorPHP 3.0
 
-FlavorPHP 2.0 is the evolution of the great FlavorPHP framework. It is based on the HMVC architectural pattern with native support for API development.
+FlavorPHP 3.0 updates FlavorPHP 2.0, the evolution of the great FlavorPHP framework, for PHP 8.1 and later. It is based on the HMVC architectural pattern with native support for API development.
 
-FlavorPHP 2.0 aims to empower its users to rapidly develop web applications in an easy to use way.
+FlavorPHP 3.0 aims to empower its users to rapidly develop web applications in an easy to use way.
 
 ⛔️ DEPRECATED
 

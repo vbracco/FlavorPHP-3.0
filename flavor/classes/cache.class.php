@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -35,7 +35,7 @@
  * @see Singleton
  * @abstract
  **/
-abstract class Cache extends Singleton {
+abstract class Cache extends singleton {
 	
 	/**
 	 * Define el tipo de cache que se va a usar.

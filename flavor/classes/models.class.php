@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -58,8 +58,13 @@ class models extends activeRecord {
 	}
 	
 	public function validates($datos) {
-		if(!$this->validate){ return true; }                
-		$this->registry->datos = $datos;
+		if(!$this->validate){ return true; }
+		$this->validateErrors = array();
+		if (isset($this->registry['datos'])) {
+			$this->registry->modify('datos', $datos);
+		} else {
+			$this->registry->datos = $datos;
+		}
 		foreach ($datos as $campo => $valor) {
 			if(array_key_exists($campo, $this->validate)) {
 				if((!isset($this->validate[$campo]['required']) || $this->validate[$campo]['required']==false)){

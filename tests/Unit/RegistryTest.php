@@ -48,4 +48,13 @@ final class RegistryTest extends TestCase
 
         self::assertSame(2, $registry->registryTestModify);
     }
+
+    public function testRemoveDeletesAKey(): void
+    {
+        $registry = \registry::getInstance();
+        $registry->registryTestRemove = 1;
+        $registry->remove('registryTestRemove');
+
+        self::assertNull($registry->registryTestRemove);
+    }
 }

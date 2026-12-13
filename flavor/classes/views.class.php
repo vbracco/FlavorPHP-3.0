@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -33,11 +33,9 @@ class views {
 	public function __set($name, $value){
 		if (isset($this->vars[$name]) == true) {
 			throw new Exception("Unable to set view '".$name."'. Already set.");
-			return false;
 		}
 
 		$this->vars[$name] = $value;
-		return true;
 	}
 
 	public function remove($name) {
@@ -101,6 +99,7 @@ class views {
 
 	public function fixNewlinesForCleanHtml($fixthistext) {
 		$fixthistext_array = explode("\n", $fixthistext);
+		$fixedtext_array = array();
 		foreach ($fixthistext_array as $unfixedtextkey => $unfixedtextvalue) {
 			if (!preg_match("/^(\s)*$/", $unfixedtextvalue)) {
 				$fixedtextvalue = preg_replace("/>(\s|\t)*</U", ">\n<", $unfixedtextvalue);

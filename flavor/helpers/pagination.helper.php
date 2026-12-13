@@ -1,9 +1,9 @@
 <?php 
 /* 	===========================
-	FlavorPHP 2.0
+	FlavorPHP 3.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 2.0 is a free software licensed under the MIT license	
+	FlavorPHP 3.0 is a free software licensed under the MIT license	
 	============================ */
 ?>
 <?php
@@ -34,7 +34,7 @@ class pagination extends singleton {
 	}
 	
 	public static function getInstance($class=null) {
-		return parent::getInstance(get_class());
+		return parent::getInstance(static::class);
 	}
 	
     function init($tr, $page, $limit, $targetpage) {
