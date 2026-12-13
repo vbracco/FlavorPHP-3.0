@@ -6,7 +6,6 @@ parameters:
     phpVersion: 80100
     paths:
         - src
-        - lib
         - app
         - public/index.php
         - tests

@@ -4,28 +4,35 @@ namespace Flavor\I18n;
 
 use Flavor\Support\LegacyInstance;
 use InvalidArgumentException;
-use gettext;
-use streams;
 
 class L10n {
 
 	use LegacyInstance;
 
 	
-	protected $gettext;
-	protected $input;
+	/** @var MoFile */
+	protected $catalog;
 	protected $language=NULL;
+
+	/** The folder with one subfolder per language, each with its messages.mo. */
+	public static function directory() {
+		return dirname(__DIR__, 2).DIRECTORY_SEPARATOR."languages";
+	}
 	
 
 	public function __($string){
 		if(is_null($this->language)){
 			$this->setLanguage("en");
 		}
-		return $this->gettext->translate($string);
+		return $this->catalog->translate($string);
 	}
-	
+
+	/** The singular or the right plural form of a message, for $number. */
 	public function T_ngettext($single, $plural, $number) {
-		return $this->gettext->ngettext($single, $plural, $number);
+		if(is_null($this->language)){
+			$this->setLanguage("en");
+		}
+		return $this->catalog->ngettext($single, $plural, $number);
 	}
 	
 	public function setLanguage($lang){
@@ -34,13 +41,12 @@ class L10n {
 			throw new InvalidArgumentException("Invalid language '".(is_string($lang) ? $lang : gettype($lang))."'");
 		}
 		$this->language = $lang;
-		$this->input = new streams(dirname(__FILE__).DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."languages".DIRECTORY_SEPARATOR.$this->language.DIRECTORY_SEPARATOR."messages.mo");	
-		$this->gettext = new gettext($this->input);
+		$this->catalog = new MoFile(self::directory().DIRECTORY_SEPARATOR.$this->language.DIRECTORY_SEPARATOR."messages.mo");
 	}
 	
 	public function getLocalization() {
 		$languages = array();
-		$lang_path = dirname(__FILE__).DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."..".DIRECTORY_SEPARATOR."languages";
+		$lang_path = self::directory();
 		$lang_dir = @ dir($lang_path);
 		if ($lang_dir) {
 			while (($folder = $lang_dir->read()) !== false) {
