@@ -9,8 +9,8 @@
 <?php
 error_reporting (E_ALL);
 
-if (!version_compare(PHP_VERSION, '5.3.0', '>=')) {
-    die("FlavorPHP 2.0 needs PHP 5.3.x or higher to run. You are currently running PHP ".PHP_VERSION.".");
+if (!version_compare(PHP_VERSION, '8.1.0', '>=')) {
+    die("FlavorPHP needs PHP 8.1 or higher to run. You are currently running PHP ".PHP_VERSION.".");
 }
 
 define('DIRSEP', DIRECTORY_SEPARATOR);
@@ -54,13 +54,7 @@ function flavor_autoload($className) {
 }
 
 //We register our flavor autoload
-if(function_exists('spl_autoload_register')) {
-	spl_autoload_register('flavor_autoload');
-} else {
-	function __autoload($className) {
-		flavor_autoload($className);
-	}
-}
+spl_autoload_register('flavor_autoload');
 
 // 'Globals' to be used throughout the application
 // usign the _Registry Pattern_
@@ -74,10 +68,10 @@ try {
 	$registry->path = $path;
 
 	if(!defined('requiresBD')){
-		$db = new dbFactory(strtolower(DB_Engine));
+		$db = new dbFactory(defined('DB_Engine') ? DB_Engine : 'mysqli');
 	} else {
 		if(requiresBD){
-			$db = new dbFactory(strtolower(DB_Engine));
+			$db = new dbFactory(defined('DB_Engine') ? DB_Engine : 'mysqli');
 		} else {
 			$db = null;
 		}

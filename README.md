@@ -11,3 +11,15 @@ Thanks so much for being interested in this project!
 The project’s code is provided as-is, and is not actively maintained.
 
 ![No Maintenance Intended](http://unmaintained.tech/badge.svg)
+
+## Database drivers
+
+The legacy `mysql` driver (`mysql_db.class.php`, built on the `ext/mysql` functions removed in PHP 7.0) has been removed. `mysqli` is now the default database engine.
+
+Set it in `config.php`:
+
+```php
+define('DB_Engine', 'mysqli');
+```
+
+If `DB_Engine` is missing or empty, `mysqli` is used. Existing configs that still say `'mysql'` keep working: they are served by the `mysqli` driver.

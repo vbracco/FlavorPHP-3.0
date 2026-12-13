@@ -64,10 +64,12 @@ class gettext {
   function readint() {
       if ($this->BYTEORDER == 0) {
         // low endian
-        return array_shift(unpack('V', $this->STREAM->read(4)));
+        $data = unpack('V', $this->STREAM->read(4));
+        return $data[1];
       } else {
         // big endian
-        return array_shift(unpack('N', $this->STREAM->read(4)));
+        $data = unpack('N', $this->STREAM->read(4));
+        return $data[1];
       }
     }
 
@@ -93,7 +95,7 @@ class gettext {
    * @param object Reader the StreamReader object
    * @param boolean enable_cache Enable or disable caching of strings (default on)
    */
-  function gettext($Reader, $enable_cache = true) {
+  function __construct($Reader, $enable_cache = true) {
     // If there isn't a StreamReader, turn on short circuit mode.
     if (! $Reader || isset($Reader->error) ) {
       $this->short_circuit = true;
@@ -103,13 +105,12 @@ class gettext {
     // Caching can be turned off
     $this->enable_cache = $enable_cache;
 
-    // $MAGIC1 = (int)0x950412de; //bug in PHP 5
-    $MAGIC1 = (int) - 1794895138;
-    // $MAGIC2 = (int)0xde120495; //bug
-    $MAGIC2 = (int) - 569244523;
+    // unpack() returns unsigned values on 64-bit builds, so compare unsigned
+    $MAGIC1 = 0x950412de;
+    $MAGIC2 = 0xde120495;
 
     $this->STREAM = $Reader;
-    $magic = $this->readint();
+    $magic = $this->readint() & 0xFFFFFFFF;
     if ($magic == $MAGIC1) {
       $this->BYTEORDER = 0;
     } elseif ($magic == $MAGIC2) {
@@ -280,7 +281,7 @@ class gettext {
       } else {
         $header = $this->get_translation_string(0);
       }
-      if (eregi("plural-forms: ([^\n]*)\n", $header, $regs))
+      if (preg_match("/plural-forms: ([^\n]*)\n/i", $header, $regs))
         $expr = $regs[1];
       else
         $expr = "nplurals=2; plural=n == 1 ? 0 : 1;";
