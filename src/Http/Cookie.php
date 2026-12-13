@@ -2,9 +2,9 @@
 
 namespace Flavor\Http;
 
+use Flavor\Support\LegacyInstance;
 use ArrayAccess;
 use Exception;
-use Flavor\Support\Singleton;
 
 /**
  * Cookies are sent with HttpOnly, SameSite=Lax, and Secure on HTTPS by default.
@@ -13,7 +13,10 @@ use Flavor\Support\Singleton;
  * (a user id, a role...) use setSigned() and getSigned(), which need a secret key in
  * config.php: define('Cookie_Secret', '...a long random string...');
  */
-class Cookie extends Singleton implements ArrayAccess {
+class Cookie implements ArrayAccess {
+
+	use LegacyInstance;
+
 	
 	private $expire;
 	private $httpOnly = true;
@@ -43,9 +46,6 @@ class Cookie extends Singleton implements ArrayAccess {
 		$this->sameSite = in_array($sameSite, array('Lax', 'Strict', 'None'), true) ? $sameSite : 'Lax';
 	}
 	
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
-	}
 
 	public function __set($key, $value){
 		$this->send($key, $value, $this->expire, "/");

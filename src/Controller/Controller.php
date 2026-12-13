@@ -2,12 +2,16 @@
 
 namespace Flavor\Controller;
 
+use Flavor\Container\Container;
+use Flavor\Debug;
 use Flavor\Helper\Ajax;
 use Flavor\Helper\Html;
 use Flavor\Helper\Pagination;
+use Flavor\Http\Cookie;
 use Flavor\Http\Session;
 use Flavor\I18n\L10n;
 use Flavor\Support\Registry;
+use Flavor\View\Theme;
 
 abstract class Controller {
 		
@@ -34,18 +38,24 @@ abstract class Controller {
 	public $data;
 	public $isAjax;
 
-	public function __construct() {
-		$this->registry = Registry::getInstance();
-		$this->session = $this->registry["session"];
-		$this->cookie = $this->registry["cookie"];		
-		$this->view = $this->registry["views"];
-		$this->themes = $this->registry["themes"];
-		$this->path = $this->registry["path"];
-		$this->debug = $this->registry["debug"];
-		$this->l10n = L10n::getInstance();
-		$this->html = Html::getInstance();		
-		$this->ajax = new Ajax();
-		$this->pagination = Pagination::getInstance();
+	/**
+	 * The router builds controllers through the container, which passes itself here.
+	 * A controller with its own constructor can call parent::__construct() without it:
+	 * the default container is used.
+	 */
+	public function __construct(?Container $container = null) {
+		$container = $container ?? Container::getDefault();
+		$this->registry = $container->get(Registry::class);
+		$this->session = $container->get(Session::class);
+		$this->cookie = $container->get(Cookie::class);
+		$this->view = $container->get('views');
+		$this->themes = $container->get(Theme::class);
+		$this->path = $container->get('path');
+		$this->debug = $container->get(Debug::class);
+		$this->l10n = $container->get(L10n::class);
+		$this->html = $container->get(Html::class);
+		$this->ajax = $container->get(Ajax::class);
+		$this->pagination = $container->get(Pagination::class);
 		if (($_SERVER["REQUEST_METHOD"] ?? "GET") == "POST") {
 			$this->data = $_POST;
 			unset($this->data[Session::CSRF_KEY]);
@@ -68,7 +78,7 @@ abstract class Controller {
 			return true;
 		}
 		$token = $_POST[Session::CSRF_KEY] ?? $_SERVER["HTTP_X_CSRF_TOKEN"] ?? null;
-		return Session::getInstance()->isValidCsrfToken($token);
+		return $this->session->isValidCsrfToken($token);
 	}
 
 	protected function rejectCsrf() {

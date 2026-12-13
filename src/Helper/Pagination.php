@@ -2,9 +2,9 @@
 
 namespace Flavor\Helper;
 
+use Flavor\Support\LegacyInstance;
 use Flavor\I18n\L10n;
 use Flavor\Support\Registry;
-use Flavor\Support\Singleton;
 
 /**
   * Digg Style Pagination.
@@ -14,7 +14,10 @@ use Flavor\Support\Singleton;
   * 
   */
 
-class Pagination extends Singleton {
+class Pagination {
+
+	use LegacyInstance;
+
 	
 	protected $registry;
 	protected $path;
@@ -25,15 +28,12 @@ class Pagination extends Singleton {
     public $page;
     public $targetpage;
 	
-	public function __construct() {
-		$this->registry = Registry::getInstance();
-		$this->path = $this->registry["path"];
-		$this->l10n = L10n::getInstance();
+	public function __construct(Registry $registry, L10n $l10n) {
+		$this->registry = $registry;
+		$this->path = $registry["path"];
+		$this->l10n = $l10n;
 	}
 	
-	public static function getInstance($class=null) {
-		return parent::getInstance(static::class);
-	}
 	
     function init($tr, $page, $limit, $targetpage) {
 		$this->total_rows   = (int) $tr;

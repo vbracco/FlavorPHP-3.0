@@ -9,9 +9,9 @@ class Ajax {
 	protected $registry;
 	protected $path;
 
-	public function __construct() {
-		$this->registry = Registry::getInstance();
-		$this->path = $this->registry["path"];
+	public function __construct(Registry $registry) {
+		$this->registry = $registry;
+		$this->path = $registry["path"];
 	}
 
 	public function getPath($url="") {

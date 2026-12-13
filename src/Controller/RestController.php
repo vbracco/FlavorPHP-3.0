@@ -3,6 +3,7 @@
 namespace Flavor\Controller;
 
 use Exception;
+use Flavor\Container\Container;
 
 abstract class RestController extends Controller {
 
@@ -16,8 +17,8 @@ abstract class RestController extends Controller {
 	 */
 	protected $corsOrigins = array();
 
-	public function __construct() {
-		parent::__construct();
+	public function __construct(?Container $container = null) {
+		parent::__construct($container);
 	}
 
 	/**

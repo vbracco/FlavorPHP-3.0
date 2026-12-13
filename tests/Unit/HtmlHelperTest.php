@@ -19,7 +19,7 @@ final class HtmlHelperTest extends TestCase
 
     public function testAssetsAreServedFromPublic(): void
     {
-        $html = new \Flavor\Helper\Html();
+        $html = \Flavor\Container\Container::getDefault()->make(\Flavor\Helper\Html::class);
 
         self::assertStringContainsString('src="/js/jquery-3.7.1.min.js"', $html->includeJs('jquery-3.7.1.min'));
         self::assertStringContainsString('href="/css/site.css"', $html->includeCss('site'));

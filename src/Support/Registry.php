@@ -4,17 +4,34 @@ namespace Flavor\Support;
 
 use ArrayAccess;
 use Exception;
+use Flavor\Container\Container;
 
-class Registry extends Singleton implements ArrayAccess {
+/**
+ * Values shared during one request: the base path, the validation errors of the
+ * posted form, the current action. Reading a key that was never set returns the
+ * container's service of that name ($registry->db, $registry['session']), so 3.0
+ * code keeps working.
+ */
+class Registry implements ArrayAccess {
 
 	private $vars = array();
 
-	public function __construct() { }
-	
-	public static function getInstance($class = null) {
-		return parent::getInstance(static::class);
+	/** @var Container */
+	private $container;
+
+	public function __construct(?Container $container = null) {
+		$this->container = $container ?? Container::getDefault();
 	}
-	
+
+	/**
+	 * @deprecated 4.0 Receive the registry in your constructor, or use the container.
+	 * @param string|null $class ignored, kept for compatibility
+	 * @return static
+	 */
+	public static function getInstance($class = null) {
+		return Container::getDefault()->get(self::class);
+	}
+
 	public function __set($key, $value){
 		if (isset($this->vars[$key]) == true) {
 			throw new Exception("Unable to set var '".$key."'. Already set. Use modify() to change it.");
@@ -22,7 +39,7 @@ class Registry extends Singleton implements ArrayAccess {
 
 		$this->vars[$key] = $value;
 	}
-	
+
 	public function modify($key, $value){
 		if (isset($this->vars[$key]) == false) {
 			throw new Exception("The var '".$key."' does not exist.");
@@ -30,13 +47,9 @@ class Registry extends Singleton implements ArrayAccess {
 		$this->vars[$key] = $value;
 		return true;
 	}
-	
-	public function __get($key){
-		if (isset($this->vars[$key]) == false) {
-			return null;
-		}
 
-		return $this->vars[$key];
+	public function __get($key){
+		return $this->read($key);
 	}
 
 	public function remove($var) {
@@ -48,11 +61,7 @@ class Registry extends Singleton implements ArrayAccess {
 	}
 
 	public function offsetGet(mixed $offset): mixed {
-		if (isset($this->vars[$offset]) == false) {
-			return null;
-		}
-
-		return $this->vars[$offset];
+		return $this->read($offset);
 	}
 
 	public function offsetSet(mixed $offset, mixed $value): void {
@@ -66,5 +75,15 @@ class Registry extends Singleton implements ArrayAccess {
 	public function offsetUnset(mixed $offset): void {
 		unset($this->vars[$offset]);
 	}
-	
+
+	private function read($key) {
+		if (isset($this->vars[$key])) {
+			return $this->vars[$key];
+		}
+		// Only lowercase names, so that $registry->foo never builds an arbitrary class.
+		if (is_string($key) && preg_match('/^[a-z][a-z0-9_]*$/', $key) && $this->container->has($key)) {
+			return $this->container->get($key);
+		}
+		return null;
+	}
 }

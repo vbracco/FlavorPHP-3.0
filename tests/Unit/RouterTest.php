@@ -31,12 +31,12 @@ final class RouterTest extends TestCase
     #[DataProvider('actions')]
     public function testOnlyTheApplicationsOwnPublicMethodsAreActions(string $action, bool $allowed): void
     {
-        self::assertSame($allowed, (new \Flavor\Routing\Router())->isAction('sample_controller', $action));
+        self::assertSame($allowed, (\Flavor\Container\Container::getDefault()->make(\Flavor\Routing\Router::class))->isAction('sample_controller', $action));
     }
 
     public function testRestfulControllersExposeOnlyIndex(): void
     {
-        $router = new \Flavor\Routing\Router();
+        $router = \Flavor\Container\Container::getDefault()->make(\Flavor\Routing\Router::class);
 
         self::assertTrue($router->isAction('sample_api_controller', 'index'));
         self::assertFalse($router->isAction('sample_api_controller', 'get'));

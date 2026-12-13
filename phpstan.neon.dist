@@ -12,6 +12,11 @@ parameters:
         - tests
     excludePaths:
         - app/views
+    # Classes that store any property through __get() and __set().
+    universalObjectCratesClasses:
+        - Flavor\Support\Registry
+        - Flavor\Http\Session
+        - Flavor\Http\Cookie
     bootstrapFiles:
         - tests/phpstan-constants.php
         - src/Autoloader.php

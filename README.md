@@ -48,6 +48,33 @@ To move a 3.0 application:
 3. Point the document root at `public/`.
 4. Change `extends controller` to `extends \Flavor\Controller\Controller` (or add `use` statements) as you go.
 
+### Services instead of singletons
+
+`getInstance()` and the `registry` singleton are replaced by a service container, `Flavor\Container\Container`, with the same `get()` and `has()` methods as PSR-11. `Flavor\Application` registers the framework's services: `path`, `db`, `views`, `themes`, `session`, `cookie`, `router`, `debug`, `html`, `ajax`, `l10n`, `pagination` and `registry`, also available by class name. Each one is built the first time it is used and then shared.
+
+Framework classes receive what they need in their constructor, and the container fills it in from the parameter types (autowiring). Controllers are built the same way, so a controller can ask for its own services:
+
+```php
+class posts_controller extends appcontroller {
+    public function __construct(\Flavor\Container\Container $container, private Mailer $mailer) {
+        parent::__construct($container);
+    }
+}
+```
+
+To add or replace services, extend the application and point `public/index.php` at it:
+
+```php
+class MyApplication extends Flavor\Application {
+    protected function services(Flavor\Container\Container $container): void {
+        parent::services($container);
+        $container->share(Mailer::class, fn ($c) => new Mailer($c->get('path')));
+    }
+}
+```
+
+`X::getInstance()` still works and returns the same object the framework injects, but it is deprecated. Models created with `new post()` and controllers or `appviews` that call `parent::__construct()` without arguments take their services from the default container. `$this->registry` keeps the values of the request (`validateErrors`, `action`) and still returns services by name (`$this->registry->db`).
+
 The `multiapp/` example was removed: with the document root in `public/`, each application is its own project folder.
 
 ⛔️ DEPRECATED
