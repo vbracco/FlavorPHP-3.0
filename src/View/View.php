@@ -10,6 +10,7 @@ use Flavor\Http\Cookie;
 use Flavor\Http\Session;
 use Flavor\I18n\L10n;
 use Flavor\Support\Registry;
+use Flavor\View\Template\Engine;
 
 class View {
 
@@ -22,12 +23,14 @@ class View {
 	protected $session;
 	protected $cookie;
 	protected $l10n;
+	/** @var Engine */
+	protected $engine;
 
 	/**
 	 * The container passes every argument. An appviews class with its own constructor
 	 * can call parent::__construct() without them: they come from the default container.
 	 */
-	public function __construct(?Registry $registry = null, ?Html $html = null, ?Session $session = null, ?Cookie $cookie = null, ?Ajax $ajax = null, ?L10n $l10n = null) {
+	public function __construct(?Registry $registry = null, ?Html $html = null, ?Session $session = null, ?Cookie $cookie = null, ?Ajax $ajax = null, ?L10n $l10n = null, ?Engine $engine = null) {
 		$container = Container::getDefault();
 		$this->registry = $registry ?? $container->get(Registry::class);
 		$this->path = $this->registry["path"];
@@ -36,6 +39,7 @@ class View {
 		$this->cookie = $cookie ?? $container->get(Cookie::class);
 		$this->ajax = $ajax ?? $container->get(Ajax::class);
 		$this->l10n = $l10n ?? $container->get(L10n::class);
+		$this->engine = $engine ?? $container->get(Engine::class);
 	}
 	
 	public function __set($name, $value){
@@ -73,12 +77,15 @@ class View {
 			$errorMsg = "The <strong>view</strong> '<em>".$name."</em>' does not exist.";
 		}
 
-		if (file_exists($path) == false) {							
-			throw new Exception("FlavorPHP error: ". $errorMsg);
-			return false;
+		if (file_exists($path)) {
+			return $this->renderFile($path, $this->vars);
 		}
-		
-		return $this->renderFile($path, $this->vars);
+		// A .htm template instead of a .php view: values escaped unless |raw.
+		$template = substr($path, 0, -4).".htm";
+		if (file_exists($template)) {
+			return $this->engine->render($template, $this->vars);
+		}
+		throw new Exception("FlavorPHP error: ". $errorMsg);
 	}
 
 	/**

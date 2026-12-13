@@ -119,9 +119,3 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: src/Helper/Pagination.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: src/View/View.php
