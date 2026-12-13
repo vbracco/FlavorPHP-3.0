@@ -11,14 +11,14 @@ final class DbFactoryTest extends TestCase
     public function testRejectsEnginesWithoutADriver(): void
     {
         $this->expectExceptionMessage('Invalid parameter for Data Base Strategy');
-        new \dbFactory('pgsql');
+        new \Flavor\Database\Database('pgsql');
     }
 
     public function testConnectionErrorsAreThrownNotPrinted(): void
     {
         $this->expectException(\Throwable::class);
         $this->expectOutputString('');
-        $db = new \dbFactory('mysqli');
+        $db = new \Flavor\Database\Database('mysqli');
         $db->query('SELECT FROM');
     }
 }

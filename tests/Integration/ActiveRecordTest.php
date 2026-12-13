@@ -64,7 +64,7 @@ final class ActiveRecordTest extends DatabaseTestCase
             [['id' => '1', 'title' => 'uno'], ['id' => '2', 'title' => 'editado'], ['id' => '3', 'title' => 'tres']],
             $this->rows('SELECT id, title FROM posts ORDER BY id')
         );
-        self::assertInstanceOf(\dbFactory::class, $post->db);
+        self::assertInstanceOf(\Flavor\Database\Database::class, $post->db);
     }
 
     public function testFillableLimitsWhatAFormCanAssign(): void
@@ -196,7 +196,7 @@ final class ActiveRecordTest extends DatabaseTestCase
 
     public function testAffectedRowsCanBeZero(): void
     {
-        $db = \registry::getInstance()->db;
+        $db = \Flavor\Support\Registry::getInstance()->db;
         $db->execute('UPDATE posts SET views = ? WHERE id = ?', [1, 999]);
 
         self::assertSame(0, $db->affectedRows());
@@ -204,7 +204,7 @@ final class ActiveRecordTest extends DatabaseTestCase
 
     public function testDriverQuotesIdentifiers(): void
     {
-        self::assertSame('`a``b`', \registry::getInstance()->db->quoteIdentifier('a`b'));
+        self::assertSame('`a``b`', \Flavor\Support\Registry::getInstance()->db->quoteIdentifier('a`b'));
     }
 
     public function testValidatesCanRunMoreThanOnce(): void

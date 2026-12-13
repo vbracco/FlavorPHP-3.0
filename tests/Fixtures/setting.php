@@ -6,6 +6,6 @@
  * @property string|null $name
  * @property string|null $value
  */
-class setting extends models
+class setting extends \Flavor\Database\Model
 {
 }

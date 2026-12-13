@@ -10,12 +10,12 @@ final class RegistryTest extends TestCase
 {
     public function testIsASingleton(): void
     {
-        self::assertSame(\registry::getInstance(), \registry::getInstance());
+        self::assertSame(\Flavor\Support\Registry::getInstance(), \Flavor\Support\Registry::getInstance());
     }
 
     public function testStoresAndReadsValuesAsPropertiesAndArrayKeys(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         $registry->registryTestValue = 'abc';
 
         self::assertSame('abc', $registry->registryTestValue);
@@ -25,7 +25,7 @@ final class RegistryTest extends TestCase
 
     public function testUnknownKeyReadsAsNull(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
 
         self::assertNull($registry->registryTestMissing);
         self::assertNull($registry['registryTestMissing']);
@@ -33,7 +33,7 @@ final class RegistryTest extends TestCase
 
     public function testRefusesToOverwriteAKey(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         $registry['registryTestOnce'] = 1;
 
         $this->expectException(\Exception::class);
@@ -42,7 +42,7 @@ final class RegistryTest extends TestCase
 
     public function testModifyChangesAnExistingKey(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         $registry->registryTestModify = 1;
         $registry->modify('registryTestModify', 2);
 
@@ -51,7 +51,7 @@ final class RegistryTest extends TestCase
 
     public function testRemoveDeletesAKey(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         $registry->registryTestRemove = 1;
         $registry->remove('registryTestRemove');
 

@@ -10,6 +10,6 @@ final class AjaxHelperTest extends TestCase
 {
     public function testBuildsUrlsFromTheConfiguredBasePath(): void
     {
-        self::assertSame('/posts/list', (new \ajax())->getPath('posts/list'));
+        self::assertSame('/posts/list', (new \Flavor\Helper\Ajax())->getPath('posts/list'));
     }
 }

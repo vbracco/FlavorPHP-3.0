@@ -5,15 +5,16 @@ parameters:
     level: 5
     phpVersion: 80100
     paths:
-        - flavor
+        - src
+        - lib
         - app
-        - index.php
+        - public/index.php
         - tests
     excludePaths:
-        - app/libs/js
         - app/views
     bootstrapFiles:
         - tests/phpstan-constants.php
+        - src/Autoloader.php
     dynamicConstantNames:
         - requiresBD
         - DB_Engine

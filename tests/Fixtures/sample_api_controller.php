@@ -1,7 +1,7 @@
 <?php
 
 // REST controller used by ControllerCsrfTest.
-class sample_api_controller extends restful
+class sample_api_controller extends \Flavor\Controller\RestController
 {
     protected function get($data)
     {

@@ -1,7 +1,7 @@
 <?php
 
 // Same `posts` table, but forms may only assign the title.
-class guardedPost extends models
+class guardedPost extends \Flavor\Database\Model
 {
     protected $table = 'posts';
     protected $fillable = ['title'];

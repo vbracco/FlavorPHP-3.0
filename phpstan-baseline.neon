@@ -1,139 +1,139 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined method activeRecord\:\:doFilter\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: flavor/classes/activeRecord.class.php
-
-		-
-			message: '#^Call to an undefined method activeRecord\:\:validates\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: flavor/classes/activeRecord.class.php
-
-		-
 			message: '#^Method gettext\:\:ngettext\(\) has invalid return type translated\.$#'
 			identifier: class.notFound
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^Method gettext\:\:ngettext\(\) should return translated but returns string\.$#'
 			identifier: return.type
 			count: 2
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(boolean enable_cache Enable or disable caching of strings \(default on\)\)\: Unexpected token "enable_cache", expected variable at offset 101 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(int count How many elements should be read\)\: Unexpected token "count", expected variable at offset 77 on line 4$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(int end \(internally used in recursive function\)\)\: Unexpected token "end", expected variable at offset 171 on line 7$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(int num Offset number of original string\)\: Unexpected token "num", expected variable at offset 100 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(int num Offset number of original string\)\: Unexpected token "num", expected variable at offset 103 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(int start \(internally used in recursive function\)\)\: Unexpected token "start", expected variable at offset 108 on line 6$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(n count\)\: Unexpected token "count", expected variable at offset 88 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(object Reader the StreamReader object\)\: Unexpected token "Reader", expected variable at offset 49 on line 4$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(string number\)\: Unexpected token "number", expected variable at offset 138 on line 7$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(string plural\)\: Unexpected token "plural", expected variable at offset 111 on line 6$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(string single\)\: Unexpected token "single", expected variable at offset 84 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(string string to be translated\)\: Unexpected token "string", expected variable at offset 78 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
 
 		-
 			message: '#^PHPDoc tag @param has invalid value \(string string\)\: Unexpected token "string", expected variable at offset 84 on line 5$#'
 			identifier: phpDoc.parseError
 			count: 1
-			path: flavor/classes/gettext.class.php
+			path: lib/php-gettext/gettext.php
+
+		-
+			message: '#^Call to an undefined method Flavor\\Database\\ActiveRecord\:\:doFilter\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Database/ActiveRecord.php
+
+		-
+			message: '#^Call to an undefined method Flavor\\Database\\ActiveRecord\:\:validates\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Database/ActiveRecord.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between int\<0, max\>\|numeric\-string and false will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
-			path: flavor/classes/mysqli_db.class.php
+			path: src/Database/MysqliDriver.php
 
 		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
-			path: flavor/classes/mysqli_db.class.php
-
-		-
-			message: '#^Property router\:\:\$originalUri is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Variable \$out in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 1
-			path: flavor/classes/router.class.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: flavor/classes/views.class.php
+			path: src/Database/MysqliDriver.php
 
 		-
 			message: '#^Variable \$counter might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
-			path: flavor/helpers/pagination.helper.php
+			path: src/Helper/Pagination.php
+
+		-
+			message: '#^Property Flavor\\Routing\\Router\:\:\$originalUri is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Variable \$out in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/View/View.php

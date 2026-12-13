@@ -20,6 +20,9 @@ define('DB_Port', getenv('DB_PORT') ?: false);
 define('Cache_Dir', sys_get_temp_dir() . DIRSEP . 'flavor-tests-' . getmypid());
 
 require dirname(__DIR__) . '/vendor/autoload.php';
+// The framework's own autoloader, as public/index.php uses it (with the 3.0 class aliases).
+require_once dirname(__DIR__) . '/src/Autoloader.php';
+Flavor\Autoloader::register(Absolute_Path, APPDIR);
 
 // controller, views, html and ajax read the base path from the registry.
-registry::getInstance()->path = Path;
+Flavor\Support\Registry::getInstance()->path = Path;

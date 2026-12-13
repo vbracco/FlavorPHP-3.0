@@ -11,6 +11,6 @@
  * @property string|null $published_at
  * @method array<string, mixed> findByTitle(mixed $value)
  */
-class post extends models
+class post extends \Flavor\Database\Model
 {
 }

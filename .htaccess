@@ -1,18 +1,13 @@
-# No directory listings.
+# The document root should be public/. On hosting where it cannot be changed, these
+# rules send every request to public/, so nothing else in the project is reachable.
 Options -Indexes
 
 <IfModule mod_rewrite.c>
 RewriteEngine on
+RewriteRule ^$ public/ [L]
+RewriteRule ^((?!public/).*)$ public/$1 [L]
+</IfModule>
 
-# Only index.php and the assets under app/ are public. Framework code, configuration,
-# templates, caches and development files answer 403 even if they exist.
-RewriteRule ^(flavor|tests|vendor|cache|languages|\.git|\.github)(/|$) - [F,L]
-RewriteRule ^(config|config-sample)\.php$ - [F,L]
-RewriteRule (^|/)(composer\.(json|lock)|phpunit\.xml(\.dist)?|phpstan[^/]*\.neon(\.dist)?|\.[^/]+)$ - [F,L]
-RewriteRule ^app/.*\.(php|htm|html|bat|inc|neon|mo|po)$ - [F,L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-
-RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]
+<IfModule !mod_rewrite.c>
+Require all denied
 </IfModule>

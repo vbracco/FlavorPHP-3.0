@@ -10,11 +10,25 @@ final class HtmlHelperTest extends TestCase
 {
     private const XSS = '"\'><script>alert(1)</script>';
 
-    private \html $html;
+    private \Flavor\Helper\Html $html;
 
     protected function setUp(): void
     {
-        $this->html = \html::getInstance();
+        $this->html = \Flavor\Helper\Html::getInstance();
+    }
+
+    public function testAssetsAreServedFromPublic(): void
+    {
+        $html = new \Flavor\Helper\Html();
+
+        self::assertStringContainsString('src="/js/jquery-3.7.1.min.js"', $html->includeJs('jquery-3.7.1.min'));
+        self::assertStringContainsString('href="/css/site.css"', $html->includeCss('site'));
+        self::assertStringContainsString('href="/libs/grid.css"', $html->includeCssAbsolute('grid'));
+        self::assertStringContainsString('src="/images/logo.png"', $html->image('logo.png'));
+
+        $html->useTheme('dark');
+        self::assertStringContainsString('src="/themes/dark/js/app.js"', $html->includeJs('app'));
+        self::assertStringContainsString('href="/themes/dark/images/favicon.ico"', $html->includeFavicon());
     }
 
     public function testFormFieldsEscapeNamesAndValues(): void
@@ -67,7 +81,7 @@ final class HtmlHelperTest extends TestCase
 
     public function testPostFormsCarryTheCsrfToken(): void
     {
-        $field = '<input type="hidden" name="_csrf_token" value="' . \session::getInstance()->csrfToken() . '" />';
+        $field = '<input type="hidden" name="_csrf_token" value="' . \Flavor\Http\Session::getInstance()->csrfToken() . '" />';
 
         self::assertStringEndsWith($field, $this->html->form('posts/save'));
         self::assertStringEndsWith($field, $this->html->formFiles('posts/upload'));
@@ -82,7 +96,7 @@ final class HtmlHelperTest extends TestCase
 
     public function testValidateErrorShowsTheMessageOnce(): void
     {
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         $errors = [['title' => ['message' => 'Required']], ['body' => ['message' => 'Too short']]];
         if (isset($registry['validateErrors'])) {
             $registry->modify('validateErrors', $errors);
