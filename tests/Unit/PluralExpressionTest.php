@@ -53,13 +53,17 @@ final class PluralExpressionTest extends TestCase
         (new \Flavor\I18n\PluralExpression($expression))->evaluate(1);
     }
 
-    public function testGettextUsesTheHeaderAndClampsTheForm(): void
+    public function testCatalogsUseTheHeaderAndClampTheForm(): void
     {
-        $gettext = new \gettext(false);
-        $gettext->pluralheader = 'nplurals=3; plural=' . self::RUSSIAN . ';';
-        self::assertSame(1, $gettext->select_string(3));
+        $catalog = MoFileTest::catalog(['' => "Plural-Forms: nplurals=3; plural=" . self::RUSSIAN . ";\n"]);
+        self::assertSame(1, $catalog->pluralIndex(3));
+        self::assertSame(2, $catalog->pluralIndex(5));
 
-        $gettext->pluralheader = 'nplurals=2; plural=n+5;';
-        self::assertSame(1, $gettext->select_string(1));
+        $catalog = MoFileTest::catalog(['' => "Plural-Forms: nplurals=2; plural=n+5;\n"]);
+        self::assertSame(1, $catalog->pluralIndex(1));
+
+        $catalog = MoFileTest::catalog(['' => "Plural-Forms: nplurals=2; plural=system(1);\n"]);
+        self::assertSame(0, $catalog->pluralIndex(1));
+        self::assertSame(1, $catalog->pluralIndex(4));
     }
 }

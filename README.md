@@ -12,7 +12,6 @@ FlavorPHP 4.0 is in development and changes the framework's API. See [Upgrading 
 public/       the web server's document root: index.php, js/, css/, images/
 app/          your application: controllers, models, views, routes.php
 src/          the framework, namespace Flavor\ (one class per file, PSR-4)
-lib/          the bundled gettext reader
 config.php    copy config-sample.php
 cache/, languages/
 ```
@@ -152,6 +151,18 @@ A view, element or layout can also be a template: write `app/views/posts/show.ht
 Templates are compiled once to PHP in `cache/templates/` (or `Cache_Dir/templates`) and compiled again only when the file changes, so no request parses a template or runs `eval()`. The compiled code reads the values at run time, so a value can never become code. `{name}` with no printable value of that name stays as text, which leaves CSS and JavaScript braces alone. The web server must be able to write to the cache folder.
 
 To show HTML written by users (comments, posts), clean it with `security::getInstance()->clean($html)`. It keeps a short list of formatting tags and safe links, and removes scripts, event handlers and `javascript:` URLs.
+
+## Translations
+
+Put each language's catalog in `languages/<code>/messages.mo` (for example `languages/es/messages.mo`, compiled from a `.po` file with `msgfmt`). Then:
+
+```php
+$this->l10n->setLanguage('es');
+echo $this->l10n->__('Hello');                                  // Hola
+printf($this->l10n->T_ngettext('%d comment', '%d comments', $n), $n);
+```
+
+Templates use `{__("Hello")}`. FlavorPHP reads `.mo` files with its own MIT-licensed reader, `Flavor\I18n\MoFile`. It replaces the GPL php-gettext library that 3.0 bundled. Plural rules come from the catalog's `Plural-Forms` header and are evaluated without `eval()`. A missing or damaged catalog shows every text untranslated.
 
 ## CSRF, sessions and cookies
 

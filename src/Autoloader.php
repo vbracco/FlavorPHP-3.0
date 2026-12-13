@@ -3,9 +3,8 @@
 namespace Flavor;
 
 /**
- * Loads classes without Composer: the framework's Flavor\ classes from src/ (PSR-4),
- * the bundled gettext reader from lib/, and the application's controllers, models
- * and libraries from app/.
+ * Loads classes without Composer: the framework's Flavor\ classes from src/ (PSR-4)
+ * and the application's controllers, models and libraries from app/.
  *
  * It also maps the class names of FlavorPHP 3.0 (controller, models, html...) to the
  * new ones, so an application can move to 4.0 step by step. Those names are
@@ -43,13 +42,6 @@ final class Autoloader {
 		'security' => 'Flavor\\Helper\\Security',
 	);
 
-	private const GETTEXT_CLASSES = array(
-		'gettext' => 'gettext.php',
-		'streams' => 'streams.php',
-		'streamreader' => 'streams.php',
-		'stringreader' => 'streams.php',
-		'cachedfilereader' => 'streams.php',
-	);
 
 	private static $registered = false;
 
@@ -63,10 +55,9 @@ final class Autoloader {
 		}
 		self::$registered = true;
 		$src = __DIR__.DIRECTORY_SEPARATOR;
-		$lib = dirname(__DIR__).DIRECTORY_SEPARATOR.'lib'.DIRECTORY_SEPARATOR.'php-gettext'.DIRECTORY_SEPARATOR;
 		$app = $root.$appDir.DIRECTORY_SEPARATOR;
 
-		spl_autoload_register(static function ($class) use ($src, $lib, $app) {
+		spl_autoload_register(static function ($class) use ($src, $app) {
 			if (strncmp($class, 'Flavor\\', 7) === 0) {
 				$file = $src.str_replace('\\', DIRECTORY_SEPARATOR, substr($class, 7)).'.php';
 				if (is_file($file)) {
@@ -78,10 +69,6 @@ final class Autoloader {
 				return;
 			}
 			$name = strtolower($class);
-			if (isset(self::GETTEXT_CLASSES[$name])) {
-				require_once $lib.self::GETTEXT_CLASSES[$name];
-				return;
-			}
 			foreach (array($app.$class.'.php', $app.'controllers'.DIRECTORY_SEPARATOR.$class.'.php',
 				$app.'models'.DIRECTORY_SEPARATOR.$class.'.php', $app.'libs'.DIRECTORY_SEPARATOR.$class.'.class.php') as $file) {
 				if (is_file($file)) {
