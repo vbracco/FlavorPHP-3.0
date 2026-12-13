@@ -17,7 +17,7 @@ final class DebugTest extends TestCase
     {
         $_GET['debug'] = 'server,get';
 
-        self::assertSame(['GET'], \debug::getInstance()->getRequestedData());
+        self::assertSame(['GET'], \Flavor\Debug::getInstance()->getRequestedData());
     }
 
     public function testEscapesTheValuesItShows(): void
@@ -25,7 +25,7 @@ final class DebugTest extends TestCase
         $_GET['debug'] = 'get';
         $_GET['q'] = '<script>alert(1)</script>';
 
-        $output = (new \debug())->show();
+        $output = (new \Flavor\Debug())->show();
 
         self::assertStringNotContainsString('<script>', $output);
         self::assertStringContainsString('&lt;script&gt;', $output);

@@ -1,6 +1,6 @@
 {
     "name": "vbracco/flavorphp",
-    "description": "FlavorPHP 3.0, an MVC framework for PHP 8.1+.",
+    "description": "FlavorPHP 4.0, an MVC framework for PHP 8.1+ with no runtime dependencies.",
     "type": "project",
     "license": "MIT",
     "require": {
@@ -14,17 +14,11 @@
         "phpstan/phpstan": "^2.1"
     },
     "autoload-dev": {
-        "classmap": [
-            "flavor/",
-            "app/appcontroller.php",
-            "app/appviews.php",
-            "tests/Fixtures/"
-        ],
         "psr-4": {
             "Flavor\\Tests\\": "tests/"
         },
-        "files": [
-            "flavor/functions.php"
+        "classmap": [
+            "tests/Fixtures/"
         ]
     },
     "config": {

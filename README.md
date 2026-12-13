@@ -1,8 +1,54 @@
-# FlavorPHP 3.0
+# FlavorPHP 4.0
 
-FlavorPHP 3.0 updates FlavorPHP 2.0, the evolution of the great FlavorPHP framework, for PHP 8.1 and later. It is based on the HMVC architectural pattern with native support for API development.
+FlavorPHP 4.0 is the next version of FlavorPHP 3.0, for PHP 8.1 and later. It is based on the HMVC architectural pattern with native support for API development, and needs no Composer packages to run.
 
-FlavorPHP 3.0 aims to empower its users to rapidly develop web applications in an easy to use way.
+FlavorPHP aims to empower its users to rapidly develop web applications in an easy to use way.
+
+FlavorPHP 4.0 is in development and changes the framework's API. See [Upgrading from 3.0](#upgrading-from-30).
+
+## Layout
+
+```
+public/       the web server's document root: index.php, js/, css/, images/
+app/          your application: controllers, models, views, routes.php
+src/          the framework, namespace Flavor\ (one class per file, PSR-4)
+lib/          the bundled gettext reader
+config.php    copy config-sample.php
+cache/, languages/
+```
+
+Point the document root at `public/`. Then only `index.php` and the assets in `public/` can be requested, and the framework, application, configuration and cache are out of reach. On hosting where the document root cannot be changed, the `.htaccess` in the project folder sends every request to `public/`.
+
+Assets live in `public/`: `includeJs('app')` points to `public/js/app.js`, `includeCss('site')` to `public/css/site.css`, `image()` and `includeFavicon()` to `public/images/`, and `includeCssAbsolute()` to `public/libs/`. After `useTheme('dark')` they point to `public/themes/dark/css/`, `js/` and `images/`.
+
+## Upgrading from 3.0
+
+The framework's classes now live in namespaces under `src/`, loaded by FlavorPHP's own autoloader (`Flavor\Autoloader`), without Composer:
+
+| 3.0 | 4.0 |
+| --- | --- |
+| `controller`, `restful` | `Flavor\Controller\Controller`, `Flavor\Controller\RestController` |
+| `models`, `activeRecord` | `Flavor\Database\Model`, `Flavor\Database\ActiveRecord` |
+| `dbFactory`, `mysqli_db`, `data` | `Flavor\Database\Database`, `Flavor\Database\MysqliDriver`, `Flavor\Database\DriverInterface` |
+| `views`, `themes` | `Flavor\View\View`, `Flavor\View\Theme` |
+| `session`, `cookie` | `Flavor\Http\Session`, `Flavor\Http\Cookie` |
+| `router` | `Flavor\Routing\Router` |
+| `Cache`, `cacheFile` | `Flavor\Cache\Cache`, `Flavor\Cache\FileCache` |
+| `registry`, `singleton`, `inflector` | `Flavor\Support\Registry`, `Flavor\Support\Singleton`, `Flavor\Support\Inflector` |
+| `l10n`, `pluralExpression` | `Flavor\I18n\L10n`, `Flavor\I18n\PluralExpression` |
+| `html`, `ajax`, `pagination`, `security`, `antispam` | `Flavor\Helper\Html`, `Ajax`, `Pagination`, `Security`, `Antispam` |
+| `debug`, `errorHandler` | `Flavor\Debug`, `Flavor\ErrorHandler` |
+
+The 3.0 names still work as aliases, so `class post extends models` keeps running while you update the application. They are deprecated and will be removed in 5.0.
+
+To move a 3.0 application:
+
+1. Copy `app/`, `config.php` and `languages/` into the 4.0 project.
+2. Move the assets: `app/libs/js/` to `public/js/`, `app/views/css/` to `public/css/`, `app/views/images/` to `public/images/`, `app/libs/*.css` to `public/libs/`, and `app/themes/<name>/css|js|images` to `public/themes/<name>/`.
+3. Point the document root at `public/`.
+4. Change `extends controller` to `extends \Flavor\Controller\Controller` (or add `use` statements) as you go.
+
+The `multiapp/` example was removed: with the document root in `public/`, each application is its own project folder.
 
 ⛔️ DEPRECATED
 
@@ -77,7 +123,13 @@ A model can also name its table with `protected $table = 'blog_posts';`. `save()
 
 Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN` and `Referrer-Policy: strict-origin-when-cross-origin`.
 
-The best layout points the web server's document root at a folder that only holds `index.php` and the public assets. When that is not possible, the `.htaccess` that comes with the framework turns off directory listings and returns 403 for `flavor/`, `cache/`, `languages/`, `tests/`, `vendor/`, `.git`, `config.php`, Composer and tool files, and the PHP files and views under `app/`. On nginx, write the same rules in the server block.
+Point the document root at `public/` (see [Layout](#layout)). `public/.htaccess` turns off directory listings, never serves dotfiles and sends every other request that is not a file to `index.php`. On nginx:
+
+```nginx
+root /path/to/project/public;
+location / { try_files $uri $uri/ @flavor; }
+location @flavor { rewrite ^/(.*)$ /index.php?url=$1 last; }
+```
 
 The file cache lives in `cache/` (it used to be `/tmp/flavor`, shared with every user of the server). Set `define('Cache_Dir', '/some/private/path');` to move it. It only stores arrays and scalar values: an object comes back as `__PHP_Incomplete_Class`.
 
@@ -89,11 +141,11 @@ class api_controller extends restful {
 }
 ```
 
-The bundled jQuery is 3.7.1 and the multiapp Bootstrap is 3.4.1. jQuery 3 removed some old APIs, such as `.size()`, `.load(fn)`, `.error()` and `$.browser`, so check your own scripts and plugins, or add [jQuery Migrate](https://github.com/jquery/jquery-migrate) while you update them.
+The bundled jQuery (`public/js/jquery-3.7.1.min.js`) is 3.7.1. jQuery 3 removed some old APIs, such as `.size()`, `.load(fn)`, `.error()` and `$.browser`, so check your own scripts and plugins, or add [jQuery Migrate](https://github.com/jquery/jquery-migrate) while you update them.
 
 ## Development
 
-Install the development tools with [Composer](https://getcomposer.org/):
+FlavorPHP needs no Composer at runtime. [Composer](https://getcomposer.org/) only installs the development tools:
 
 ```sh
 composer install

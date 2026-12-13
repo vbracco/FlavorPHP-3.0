@@ -30,6 +30,6 @@ final class InflectorTest extends TestCase
     #[DataProvider('words')]
     public function testPluralizesTableNames(string $singular, string $plural): void
     {
-        self::assertSame($plural, \inflector::pluralize($singular));
+        self::assertSame($plural, \Flavor\Support\Inflector::pluralize($singular));
     }
 }

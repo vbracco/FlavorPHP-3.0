@@ -25,12 +25,12 @@ final class L10nTest extends TestCase
     public function testRejectsLanguagesThatAreNotLocaleCodes(mixed $language): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        \l10n::getInstance()->setLanguage($language);
+        \Flavor\I18n\L10n::getInstance()->setLanguage($language);
     }
 
     public function testAcceptsLocaleCodes(): void
     {
-        \l10n::getInstance()->setLanguage('es_AR');
-        self::assertSame('Hola', \l10n::getInstance()->__('Hola'));
+        \Flavor\I18n\L10n::getInstance()->setLanguage('es_AR');
+        self::assertSame('Hola', \Flavor\I18n\L10n::getInstance()->__('Hola'));
     }
 }

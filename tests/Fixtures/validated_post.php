@@ -1,7 +1,7 @@
 <?php
 
 // The `posts` table with a required title.
-class validatedPost extends models
+class validatedPost extends \Flavor\Database\Model
 {
     protected $table = 'posts';
 

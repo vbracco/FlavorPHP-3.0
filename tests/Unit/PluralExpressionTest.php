@@ -23,15 +23,15 @@ final class PluralExpressionTest extends TestCase
     #[DataProvider('russianNumbers')]
     public function testEvaluatesTheRussianRule(int $n, int $form): void
     {
-        self::assertSame($form, (new \pluralExpression(self::RUSSIAN))->evaluate($n));
+        self::assertSame($form, (new \Flavor\I18n\PluralExpression(self::RUSSIAN))->evaluate($n));
     }
 
     public function testFollowsCPrecedence(): void
     {
-        self::assertSame(7, (new \pluralExpression('1 + 2 * 3'))->evaluate(0));
-        self::assertSame(1, (new \pluralExpression('n != 1'))->evaluate(0));
-        self::assertSame(0, (new \pluralExpression('n > 1'))->evaluate(1));
-        self::assertSame(1, (new \pluralExpression('!n'))->evaluate(0));
+        self::assertSame(7, (new \Flavor\I18n\PluralExpression('1 + 2 * 3'))->evaluate(0));
+        self::assertSame(1, (new \Flavor\I18n\PluralExpression('n != 1'))->evaluate(0));
+        self::assertSame(0, (new \Flavor\I18n\PluralExpression('n > 1'))->evaluate(1));
+        self::assertSame(1, (new \Flavor\I18n\PluralExpression('!n'))->evaluate(0));
     }
 
     /** @return array<string, array{string}> */
@@ -50,7 +50,7 @@ final class PluralExpressionTest extends TestCase
     public function testRejectsAnythingButArithmetic(string $expression): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (new \pluralExpression($expression))->evaluate(1);
+        (new \Flavor\I18n\PluralExpression($expression))->evaluate(1);
     }
 
     public function testGettextUsesTheHeaderAndClampsTheForm(): void

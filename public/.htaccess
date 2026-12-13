@@ -1,0 +1,13 @@
+# No directory listings.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine on
+
+# Dotfiles (.htaccess, .user.ini...) are never served.
+RewriteRule (^|/)\. - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]
+</IfModule>

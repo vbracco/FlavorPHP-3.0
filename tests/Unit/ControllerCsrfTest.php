@@ -30,7 +30,7 @@ final class ControllerCsrfTest extends TestCase
         $_POST['_csrf_token'] = 'wrong';
         self::assertFalse($controller->csrfCheck());
 
-        $_POST['_csrf_token'] = \session::getInstance()->csrfToken();
+        $_POST['_csrf_token'] = \Flavor\Http\Session::getInstance()->csrfToken();
         self::assertTrue($controller->csrfCheck());
     }
 
@@ -38,7 +38,7 @@ final class ControllerCsrfTest extends TestCase
     {
         $controller = new \sample_controller();
         $_SERVER['REQUEST_METHOD'] = 'DELETE';
-        $_SERVER['HTTP_X_CSRF_TOKEN'] = \session::getInstance()->csrfToken();
+        $_SERVER['HTTP_X_CSRF_TOKEN'] = \Flavor\Http\Session::getInstance()->csrfToken();
 
         self::assertTrue($controller->csrfCheck());
     }
@@ -46,7 +46,7 @@ final class ControllerCsrfTest extends TestCase
     public function testTheTokenIsNotPartOfTheFormData(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';
-        $_POST['_csrf_token'] = \session::getInstance()->csrfToken();
+        $_POST['_csrf_token'] = \Flavor\Http\Session::getInstance()->csrfToken();
         $_POST['title'] = 'Hola';
 
         self::assertSame(['title' => 'Hola'], (new \sample_controller())->data);

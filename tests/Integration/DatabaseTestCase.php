@@ -30,9 +30,9 @@ abstract class DatabaseTestCase extends TestCase
             self::$connection = $connection;
         }
 
-        $registry = \registry::getInstance();
+        $registry = \Flavor\Support\Registry::getInstance();
         if (!isset($registry['db'])) {
-            $registry['db'] = new \dbFactory('mysqli');
+            $registry['db'] = new \Flavor\Database\Database('mysqli');
         }
     }
 
@@ -52,7 +52,7 @@ abstract class DatabaseTestCase extends TestCase
         )');
         $this->sql('DROP TABLE IF EXISTS settings');
         $this->sql('CREATE TABLE settings (name VARCHAR(50) NOT NULL PRIMARY KEY, value VARCHAR(200) NULL)');
-        \activeRecord::clearSchemaCache();
+        \Flavor\Database\ActiveRecord::clearSchemaCache();
     }
 
     /** Runs SQL on a separate connection, to set up and check the tables. */

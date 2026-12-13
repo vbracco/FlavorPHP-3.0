@@ -1,9 +1,9 @@
 <!--
  /* ===========================
-	FlavorPHP 3.0
+	FlavorPHP 4.0
 	git repository: https://github.com/FlavorPHP/FlavorPHP-2.0
 
-	FlavorPHP 3.0 is a free software licensed under the MIT license
+	FlavorPHP 4.0 is a free software licensed under the MIT license
 	=========================== */
 -->
 <!DOCTYPE html>
@@ -12,7 +12,7 @@
     	<?php echo $this->html->charsetTag("UTF-8"); ?>
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1">        
-        <meta name="generator" content="FlavorPHP 3.0" />
+        <meta name="generator" content="FlavorPHP 4.0" />
         <title><?php echo $title_for_layout; ?></title>
         <!--[if lt IE 9]>
           <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>

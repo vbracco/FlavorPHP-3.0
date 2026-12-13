@@ -27,19 +27,19 @@ final class SecurityHelperTest extends TestCase
     #[DataProvider('cleaned')]
     public function testCleansHtml(string $input, string $expected): void
     {
-        self::assertSame($expected, \security::getInstance()->clean($input));
+        self::assertSame($expected, \Flavor\Helper\Security::getInstance()->clean($input));
     }
 
     public function testStrictModeAllowsFewerTags(): void
     {
-        self::assertSame('Hola <b>mundo</b>', \security::getInstance()->clean('<p>Hola <b>mundo</b></p>', true));
+        self::assertSame('Hola <b>mundo</b>', \Flavor\Helper\Security::getInstance()->clean('<p>Hola <b>mundo</b></p>', true));
     }
 
     public function testCleansStringValuesOfAnArray(): void
     {
         self::assertSame(
             ['a' => '<b>x</b>', 'n' => 5],
-            \security::getInstance()->clean(['a' => '<b onclick="y">x</b>', 'n' => 5])
+            \Flavor\Helper\Security::getInstance()->clean(['a' => '<b onclick="y">x</b>', 'n' => 5])
         );
     }
 }

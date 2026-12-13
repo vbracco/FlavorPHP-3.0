@@ -15,7 +15,7 @@ final class CookieTest extends TestCase
 
     public function testCookiesAreHttpOnlyAndSameSiteLax(): void
     {
-        $options = (new \cookie())->options(100, '/');
+        $options = (new \Flavor\Http\Cookie())->options(100, '/');
 
         self::assertSame(['expires' => 100, 'path' => '/', 'secure' => false, 'httponly' => true, 'samesite' => 'Lax'], $options);
     }
@@ -24,7 +24,7 @@ final class CookieTest extends TestCase
     {
         $_SERVER['HTTPS'] = 'on';
 
-        self::assertTrue((new \cookie())->options(100, '/')['secure']);
+        self::assertTrue((new \Flavor\Http\Cookie())->options(100, '/')['secure']);
     }
 
     public function testSignedCookiesDetectChanges(): void
@@ -32,7 +32,7 @@ final class CookieTest extends TestCase
         if (!defined('Cookie_Secret')) {
             define('Cookie_Secret', str_repeat('k', 40));
         }
-        $cookie = new \cookie();
+        $cookie = new \Flavor\Http\Cookie();
         $signed = hash_hmac('sha256', 'user|42', Cookie_Secret) . '.42';
 
         $_COOKIE['user'] = $signed;
@@ -47,6 +47,6 @@ final class CookieTest extends TestCase
 
     public function testMissingCookieReadsAsNull(): void
     {
-        self::assertNull((new \cookie())->__get('cookieTestMissing'));
+        self::assertNull((new \Flavor\Http\Cookie())->__get('cookieTestMissing'));
     }
 }

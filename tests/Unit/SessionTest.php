@@ -10,7 +10,7 @@ final class SessionTest extends TestCase
 {
     public function testCsrfTokenIsRandomAndStable(): void
     {
-        $session = \session::getInstance();
+        $session = \Flavor\Http\Session::getInstance();
         $token = $session->csrfToken();
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $token);
@@ -19,7 +19,7 @@ final class SessionTest extends TestCase
 
     public function testValidatesTheToken(): void
     {
-        $session = \session::getInstance();
+        $session = \Flavor\Http\Session::getInstance();
         $token = $session->csrfToken();
 
         self::assertTrue($session->isValidCsrfToken($token));
@@ -31,7 +31,7 @@ final class SessionTest extends TestCase
 
     public function testRegenerateRenewsTheToken(): void
     {
-        $session = \session::getInstance();
+        $session = \Flavor\Http\Session::getInstance();
         $before = $session->csrfToken();
 
         $session->regenerate();
@@ -41,7 +41,7 @@ final class SessionTest extends TestCase
 
     public function testMissingKeysReadAsNull(): void
     {
-        $session = \session::getInstance();
+        $session = \Flavor\Http\Session::getInstance();
 
         self::assertNull($session->sessionTestMissing);
         self::assertNull($session['sessionTestMissing']);
